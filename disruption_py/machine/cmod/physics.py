@@ -1672,16 +1672,15 @@ class CmodPhysicsMethods:
         -------
         Dictionary of te_core_vs_avg_ece, te_edge_vs_avg_ece, and te_width_ece.
 
-        Sources:
-        - https://github.com/MIT-PSFC/disruption-py/blob/matlab/CMOD/matlab-core/
+        References
+        ----------
+        - original source: https://github.com/MIT-PSFC/disruption-py/blob/matlab/CMOD/matlab-core/
           get_ECE_data_cmod.m
         - K. Zhurovich, et. al. "Calibration of Thomson scattering systems using
           electron cyclotron emission cutoff data," Rev. Sci. Instrum., vol. 76, no. 5,
           p. 053506, 2005, doi: 10.1063/1.1899311.
-        - https://github.com/MIT-PSFC/disruption-py/pull/260
-        - https://github.com/MIT-PSFC/disruption-py/pull/466
-
-        Last Major Update: Henry Wietfeldt (08/12/25), (PR: #466)
+        - pull requests: #[260](https://github.com/MIT-PSFC/disruption-py/pull/260),
+          #[466](https://github.com/MIT-PSFC/disruption-py/pull/466)
         """
         # Constants
         core_bound_factor = 0.2
@@ -1884,7 +1883,7 @@ class CmodPhysicsMethods:
         References
         -------
         - referenced sources: [get_ECE_data_cmod.m](https://github.com/MIT-PSFC/
-        disruption-py/blob/matlab/CMOD/matlab-core/get_ECE_data_cmod.m)
+          disruption-py/blob/matlab/CMOD/matlab-core/get_ECE_data_cmod.m)
         - pull requests: #[260](https://github.com/MIT-PSFC/disruption-py/pull/260),
           #[466](https://github.com/MIT-PSFC/disruption-py/pull/466),
           #[612](https://github.com/MIT-PSFC/disruption-py/pull/612)
@@ -1970,11 +1969,11 @@ class CmodPhysicsMethods:
         -------
         - original source: [get_Prad_peaking.m](https://github.com/MIT-PSFC/disruption-py/
         blob/matlab/CMOD/matlab-core/get_Prad_peaking.m)
-        - pull requests: #[200](https://github.com/MIT-PSFC/disruption-py/
-        pull/200), #[227](https://github.com/MIT-PSFC/disruption-py/pull/227)
-        - issues: #[92](https://github.com/MIT-PSFC/disruption-py/issues/
-        92), #[192](https://github.com/MIT-PSFC/disruption-py/
-        issues/192), #[206](https://github.com/MIT-PSFC/disruption-py/issues/206)
+        - pull requests: #[200](https://github.com/MIT-PSFC/disruption-py/pull/200),
+          #[227](https://github.com/MIT-PSFC/disruption-py/pull/227)
+        - issues: #[92](https://github.com/MIT-PSFC/disruption-py/issues/92),
+          #[192](https://github.com/MIT-PSFC/disruption-py/issues/192),
+          #[206](https://github.com/MIT-PSFC/disruption-py/issues/206)
 
         """
         prad_peaking = np.full(len(params.times), np.nan)
@@ -2201,12 +2200,12 @@ class CmodPhysicsMethods:
 
         References
         -------
-        - pull requests: #[23](https://github.com/MIT-PSFC/disruption-py/
-        pull/23), #[344](https://github.com/MIT-PSFC/disruption-py/pull/344), #[345](https://
-        github.com/MIT-PSFC/disruption-py/pull/345), #[356](https://github.com/MIT-PSFC/
-        disruption-py/pull/356)
-        - issues: #[25](https://github.com/MIT-PSFC/disruption-py/issues/25), #[29](https://
-        github.com/MIT-PSFC/disruption-py/issues/29)
+        - pull requests: #[23](https://github.com/MIT-PSFC/disruption-py/pull/23),
+          #[344](https://github.com/MIT-PSFC/disruption-py/pull/344),
+          #[345](https://github.com/MIT-PSFC/disruption-py/pull/345),
+          # #[356](https://github.com/MIT-PSFC/disruption-py/pull/356)
+        - issues: #[25](https://github.com/MIT-PSFC/disruption-py/issues/25),
+          #[29](https://github.com/MIT-PSFC/disruption-py/issues/29)
 
         Notes
         -------
