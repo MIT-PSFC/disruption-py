@@ -78,36 +78,43 @@ def make_section(title: str, attributes: dict) -> str:
     attributes : dict
         Mapping of parameter name to its metadata, as found under
         ``physics.attributes`` in a machine ``config.toml``. Each value is a
-        mapping that may contain the keys ``description``, ``units`` and
-        ``validity``; ``validity`` is a ``[min, max]`` list of numbers.
+        mapping that may contain the keys ``description``, ``units``,
+        ``validity``, ``LaTeX`` and ``Source``; ``validity`` is a ``[min, max]``
+        list of numbers.
 
     Returns
     -------
     str
         Markdown for the heading followed by a table with the columns Parameter,
-        Description, Units and Validity Range, terminated by a newline.
+        LaTeX, Description, Units, Validity Range and Source, terminated by a
+        newline.
 
     Notes
     -----
-    Rows are sorted by parameter name. A missing ``description``, ``units`` or
-    ``validity`` is shown as ``-``. Pipe characters in descriptions are escaped
-    with a backslash so that they do not split the table cell. Validity bounds
+    Rows are sorted by parameter name. A missing ``description``, ``units``,
+    ``validity``, ``LaTeX`` or ``Source`` is shown as ``-``. Pipe characters in
+    the text fields are escaped with a backslash so that they do not split the
+    table cell. Validity bounds
     are formatted with `format_num`.
     """
     lines = [
         f"## {title}",
         "",
-        "| Parameter | Description | Units | Validity Range |",
-        "|---|---|---|---|",
+        "| Parameter | LaTeX | Description | Units | Validity Range | Source |",
+        "|---|---|---|---|---|---|",
     ]
     for name, attr in sorted(attributes.items()):
         desc = attr.get("description", "-").replace("|", "\\|")
+        latex = attr.get("LaTeX", "-").replace("|", "\\|")
+        source = attr.get("Source", "-").replace("|", "\\|")
         units = attr.get("units", "-")
         validity_list = attr.get("validity")
         validity = (
             f"[{', '.join(map(format_num, validity_list))}]" if validity_list else "-"
         )
-        lines.append(f"| {name} | {desc} | {units} | {validity} |")
+        lines.append(
+            f"| {name} | {latex} | {desc} | {units} | {validity} | {source} |"
+        )
     return "\n".join(lines) + "\n"
 
 
