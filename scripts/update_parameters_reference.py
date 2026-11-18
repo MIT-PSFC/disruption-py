@@ -79,7 +79,7 @@ def make_section(title: str, attributes: dict) -> str:
         Mapping of parameter name to its metadata, as found under
         ``physics.attributes`` in a machine ``config.toml``. Each value is a
         mapping that may contain the keys ``description``, ``units``,
-        ``validity``, ``LaTeX`` and ``Source``; ``validity`` is a ``[min, max]``
+        ``validity``, ``latex`` and ``source``; ``validity`` is a ``[min, max]``
         list of numbers.
 
     Returns
@@ -105,8 +105,8 @@ def make_section(title: str, attributes: dict) -> str:
     ]
     for name, attr in sorted(attributes.items()):
         desc = attr.get("description", "-").replace("|", "\\|")
-        latex = attr.get("LaTeX", "-").replace("|", "\\|")
-        source = attr.get("Source", "-").replace("|", "\\|")
+        latex = attr.get("latex", "-").replace("|", "\\|")
+        source = attr.get("source", "-").replace("|", "\\|")
         units = attr.get("units", "-")
         validity_list = attr.get("validity")
         validity = (
