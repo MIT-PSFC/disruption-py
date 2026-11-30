@@ -254,13 +254,13 @@ def mask_negative(values: np.typing.ArrayLike) -> np.ndarray:
 
     Returns
     -------
-    np.ndarray
+    masked_values : np.ndarray
         A float array with the same shape as `values`, where every negative
         entry is replaced by NaN. Zero and existing NaN entries are unchanged.
     """
-    values = np.array(values, dtype=float)
-    values[values < 0] = np.nan
-    return values
+    masked_values = np.array(values, dtype=float)
+    masked_values[values < 0] = np.nan
+    return masked_values
 
 
 def filter_dict(i: Dict, s: str) -> Dict:
