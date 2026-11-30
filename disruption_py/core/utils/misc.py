@@ -239,6 +239,30 @@ def assert_equal_length(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return a
 
 
+def mask_negative(values: np.typing.ArrayLike) -> np.ndarray:
+    """
+    Return a float copy of `values` with negative entries replaced by NaN.
+
+    Use for quantities that are physically non-negative, so that unphysical
+    values from bad diagnostics or reconstructions are not reported as data.
+
+    Parameters
+    ----------
+    values : array_like
+        Values to check. Any input that `np.array` can convert to floats is
+        accepted. The input is not modified.
+
+    Returns
+    -------
+    np.ndarray
+        A float array with the same shape as `values`, where every negative
+        entry is replaced by NaN. Zero and existing NaN entries are unchanged.
+    """
+    values = np.array(values, dtype=float)
+    values[values < 0] = np.nan
+    return values
+
+
 def filter_dict(i: Dict, s: str) -> Dict:
     """
     Filter a dictionary by removing all keys that contain a given substring.
