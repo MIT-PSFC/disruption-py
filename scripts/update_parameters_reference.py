@@ -113,7 +113,7 @@ def make_section(title: str, attributes: dict) -> str:
             f"[{', '.join(map(format_num, validity_list))}]" if validity_list else "-"
         )
         lines.append(
-            f"| {name} | {latex} | {desc} | {units} | {validity} | {source} |"
+            rf"| {name} | ${latex}$ | {desc} | {units} | {validity} | {source} |"
         )
     return "\n".join(lines) + "\n"
 
