@@ -281,6 +281,10 @@ def populate_shot(
             coords = physics_method_params.to_coords()
             result = xr.Dataset(data_vars=data_vars, coords=coords).astype("float32")
 
+        # add method metadata
+        for k in result.data_vars:
+            result[k].attrs["method"] = bound_method_metadata.name
+
         datasets += [result]
 
     # merge dataarrays/datasets into dataset
