@@ -239,7 +239,7 @@ def assert_equal_length(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return a
 
 
-def mask_negative(values: np.ndarray) -> np.ndarray:
+def mask_negative(values: np.ndarray, mask_zero: bool = False) -> np.ndarray:
     """
     Return a float copy of `values` with negative entries replaced by NaN.
 
@@ -251,19 +251,23 @@ def mask_negative(values: np.ndarray) -> np.ndarray:
     values : array_like
         Values to check. Any input that `np.array` can convert to floats is
         accepted. The input is not modified.
+    mask_zero : bool, optional
+        If True, replace zero entries with NaN in addition to negative entries.
+        Defaults to False.
 
     Returns
     -------
     masked_values : np.ndarray
         A float array with the same shape as `values`, where every negative
-        entry is replaced by NaN. Zero and existing NaN entries are unchanged.
+        entry is replaced by NaN. Zero entries are also replaced when
+        `mask_zero` is True; existing NaN entries are unchanged.
 
     References
     ----------
     Pull requests : [#621](https://github.com/MIT-PSFC/disruption-py/pull/621)
     """
     masked_values = np.array(values, dtype=float)
-    masked_values[masked_values < 0] = np.nan
+    masked_values[masked_values < 0 if not mask_zero else masked_values <= 0] = np.nan
     return masked_values
 
 
