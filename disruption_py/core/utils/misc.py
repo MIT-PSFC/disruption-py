@@ -263,7 +263,7 @@ def mask_negative(values: np.typing.ArrayLike) -> np.ndarray:
     Pull requests : [#621](https://github.com/MIT-PSFC/disruption-py/pull/621)
     """
     masked_values = np.array(values, dtype=float)
-    masked_values[values < 0] = np.nan
+    masked_values[masked_values < 0] = np.nan
     return masked_values
 
 
