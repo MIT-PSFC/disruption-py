@@ -241,16 +241,18 @@ def assert_equal_length(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 def mask_negative(values: np.ndarray, mask_zero: bool = False) -> np.ndarray:
     """
-    Return a float copy of `values` with negative entries replaced by NaN.
+    Return a copy of `values` with negative entries replaced by NaN.
 
     Use for quantities that are physically non-negative, so that unphysical
     values from bad diagnostics or reconstructions are not reported as data.
+    The input dtype must support `np.nan`; integer-valued arrays must be
+    converted to a floating-point dtype before calling this function.
 
     Parameters
     ----------
     values : array_like
-        Values to check. Any input that `np.array` can convert to floats is
-        accepted. The input is not modified.
+        Values to check. The input dtype must support `np.nan`. The input is
+        not modified.
     mask_zero : bool, optional
         If True, replace zero entries with NaN in addition to negative entries.
         Defaults to False.
@@ -258,8 +260,8 @@ def mask_negative(values: np.ndarray, mask_zero: bool = False) -> np.ndarray:
     Returns
     -------
     masked_values : np.ndarray
-        A float array with the same shape as `values`, where every negative
-        entry is replaced by NaN. Zero entries are also replaced when
+        An array with the same shape and dtype as `values`, where every
+        negative entry is replaced by NaN. Zero entries are also replaced when
         `mask_zero` is True; existing NaN entries are unchanged.
 
     References
