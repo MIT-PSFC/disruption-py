@@ -239,7 +239,7 @@ def assert_equal_length(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return a
 
 
-def mask_negative(values: np.typing.ArrayLike) -> np.ndarray:
+def mask_negative(values: np.ndarray) -> np.ndarray:
     """
     Return a float copy of `values` with negative entries replaced by NaN.
 
