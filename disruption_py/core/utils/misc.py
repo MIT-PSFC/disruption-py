@@ -257,6 +257,10 @@ def mask_negative(values: np.typing.ArrayLike) -> np.ndarray:
     masked_values : np.ndarray
         A float array with the same shape as `values`, where every negative
         entry is replaced by NaN. Zero and existing NaN entries are unchanged.
+
+    References
+    ----------
+    Pull requests : [#621](https://github.com/MIT-PSFC/disruption-py/pull/621)
     """
     masked_values = np.array(values, dtype=float)
     masked_values[values < 0] = np.nan
