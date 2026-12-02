@@ -2462,6 +2462,10 @@ class CmodPhysicsMethods:
         """
         Returns whether the shot falls in the C-Mod Thomson Scattering blacklist,
         which was updated according to data provided by J Hughes.
+        
+       References
+       ------------
+       pull requests : [#619](https://github.com/MIT-PSFC/disruption-py/pull/619)
         """
         day = params.shot_id // 1000
         blacklist = config(params.tokamak).physics.thomson_scattering.blacklist
