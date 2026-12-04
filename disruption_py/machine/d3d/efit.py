@@ -9,6 +9,7 @@ import numpy as np
 from disruption_py.core.physics_method.decorator import physics_method
 from disruption_py.core.physics_method.params import PhysicsMethodParams
 from disruption_py.core.utils.math import interp1
+from disruption_py.core.utils.misc import mask_negative
 from disruption_py.machine.tokamak import Tokamak
 
 
@@ -32,6 +33,19 @@ class D3DEfitMethods:
         "chisq": r"\efit_a_eqdsk:chisq",
     }
 
+    # Columns that are physically non-negative
+    efit_nonneg_cols = [
+        "beta_n",
+        "beta_p",
+        "kappa",
+        "li",
+        "upper_gap",
+        "lower_gap",
+        "wmhd",
+        "chisq",
+    ]
+    rt_efit_nonneg_cols = ["beta_p_rt", "li_rt", "wmhd_rt", "chisq_rt"]
+
     efit_derivs = {"dbetap_dt": "beta_p", "dli_dt": "li", "dwmhd_dt": "wmhd"}
     rt_efit_cols = {
         "beta_p_rt": r"\efit_a_eqdsk:betap",
@@ -53,7 +67,7 @@ class D3DEfitMethods:
         Parameters
         ----------
         params : PhysicsMethodParams
-            Parameters containing MDS connection and shot information.
+            Parameters containing data connection and shot information.
 
         Returns
         -------
@@ -61,12 +75,11 @@ class D3DEfitMethods:
             A dictionary containing the EFIT parameters and their derivatives.
         """
         efit_data = {
-            k: params.mds_conn.get_data(v, tree_name="_efit_tree")
+            k: params.get_data(v, tree_name="_efit_tree")
             for k, v in D3DEfitMethods.efit_cols.items()
         }
         efit_time = (
-            params.mds_conn.get_data(r"\efit_a_eqdsk:atime", tree_name="_efit_tree")
-            / 1.0e3
+            params.get_data(r"\efit_a_eqdsk:atime", tree_name="_efit_tree") / 1.0e3
         )  # [ms] -> [s]
 
         # EFIT reconstructions are sometimes invalid, particularly when very close
@@ -78,6 +91,8 @@ class D3DEfitMethods:
 
         for param in efit_data:
             efit_data[param][invalid_indices] = np.nan
+        for param in D3DEfitMethods.efit_nonneg_cols:
+            efit_data[param] = mask_negative(efit_data[param])
         for deriv_param, param in D3DEfitMethods.efit_derivs.items():
             if len(efit_data[param]) < 2:
                 efit_data[deriv_param] = [np.nan]
@@ -100,7 +115,7 @@ class D3DEfitMethods:
         Parameters
         ----------
         params : PhysicsMethodParams
-            Parameters containing MDS connection and shot information.
+            Parameters containing data connection and shot information.
 
         Returns
         -------
@@ -108,12 +123,11 @@ class D3DEfitMethods:
             A dictionary containing the real-time EFIT parameters.
         """
         efit_data = {
-            k: params.mds_conn.get_data(v, tree_name="efitrt1")
+            k: params.get_data(v, tree_name="efitrt1")
             for k, v in D3DEfitMethods.rt_efit_cols.items()
         }
         efit_time = (
-            params.mds_conn.get_data(r"\efit_a_eqdsk:atime", tree_name="efitrt1")
-            / 1.0e3
+            params.get_data(r"\efit_a_eqdsk:atime", tree_name="efitrt1") / 1.0e3
         )  # [ms] -> [s]
         # EFIT reconstructions are sometimes invalid, particularly when very close
         # to a disruption.  There are a number of EFIT parameters that can indicate
@@ -124,6 +138,8 @@ class D3DEfitMethods:
 
         for param in efit_data:
             efit_data[param][invalid_indices] = np.nan
+        for param in D3DEfitMethods.rt_efit_nonneg_cols:
+            efit_data[param] = mask_negative(efit_data[param])
         if not np.array_equal(params.times, efit_time):
             for param in efit_data:
                 efit_data[param] = interp1(efit_time, efit_data[param], params.times)
