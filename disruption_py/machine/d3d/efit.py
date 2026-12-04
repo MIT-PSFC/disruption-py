@@ -10,6 +10,7 @@ from disruption_py.config import config
 from disruption_py.core.physics_method.decorator import physics_method
 from disruption_py.core.physics_method.params import PhysicsMethodParams
 from disruption_py.core.utils.math import interp1
+from disruption_py.core.utils.misc import mask_negative
 from disruption_py.machine.tokamak import Tokamak
 
 
@@ -33,6 +34,19 @@ class D3DEfitMethods:
         "upper_gap": r"\efit_a_eqdsk:gaptop",
         "wmhd": r"\efit_a_eqdsk:wmhd",
     }
+
+    # Columns that are physically non-negative
+    efit_nonneg_cols = [
+        "beta_n",
+        "beta_p",
+        "kappa",
+        "li",
+        "upper_gap",
+        "lower_gap",
+        "wmhd",
+        "chisq",
+    ]
+    rt_efit_nonneg_cols = ["beta_p_rt", "li_rt", "wmhd_rt", "chisq_rt"]
 
     efit_derivs = {"dbetap_dt": "beta_p", "dli_dt": "li", "dwmhd_dt": "wmhd"}
     rt_efit_cols = {
@@ -100,6 +114,10 @@ class D3DEfitMethods:
                 param[invalid_indices] = np.nan
         # pylint: enable=duplicate-code
 
+        for param in efit_data:
+            efit_data[param][invalid_indices] = np.nan
+        for param in D3DEfitMethods.efit_nonneg_cols:
+            efit_data[param] = mask_negative(efit_data[param])
         for deriv_param, param in D3DEfitMethods.efit_derivs.items():
             if len(efit_data[param]) < 2:
                 efit_data[deriv_param] = [np.nan]
@@ -145,6 +163,8 @@ class D3DEfitMethods:
 
         for param in efit_data:
             efit_data[param][invalid_indices] = np.nan
+        for param in D3DEfitMethods.rt_efit_nonneg_cols:
+            efit_data[param] = mask_negative(efit_data[param])
         if not np.array_equal(params.times, efit_time):
             for param in efit_data:
                 efit_data[param] = interp1(efit_time, efit_data[param], params.times)
