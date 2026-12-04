@@ -28,12 +28,6 @@ extra_css:
 nav:
   - Home:
       - Overview: index.md
-      - Workflow: workflow.md
-      - Installation: installation.md
-      - Quickstart: quickstart.md
-      - Examples: examples.md
-      - Acknowledgments: acknowledgments.md
-      - Citation: citation_home.md
   - Installation:
       - Installation: installation/install.md
       - Configuration: installation/configuration.md
