@@ -681,6 +681,7 @@ class CmodPhysicsMethods:
             # 2pi_foil during flattop times of non-disruptive
             # shots, excluding times for
             # which p_rad (uncalibrated) <= 1.e5 W
+            p_rad[p_rad < 0] = np.nan
             dprad = np.gradient(p_rad, t_rad)
             p_rad = interp1(t_rad, p_rad, times, fill_value=0)
             dprad = interp1(t_rad, dprad, times)
@@ -693,7 +694,6 @@ class CmodPhysicsMethods:
         # See _get_ohmic_parameters and (https://github.com/MIT-PSFC/disruption-py/pull/416)
         p_lh[p_lh < 0] = np.nan
         p_icrf[p_icrf < 0] = np.nan
-        p_rad[p_rad < 0] = np.nan
         wmhd[wmhd < 0] = np.nan
 
         # Calculate radiated fraction
