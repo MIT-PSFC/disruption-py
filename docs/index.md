@@ -21,9 +21,9 @@ _Figure: Schematic flowchart of a typical DisruptionPy workflow (by: Y Wei)._
 ## Installation
 --8<-- "README.md:install"
 
-## Quickstart
+## Getting Started
 
---8<-- "README.md:quickstart"
+--8<-- "README.md:getting_started"
 
 ## Examples
 
@@ -58,6 +58,13 @@ The EFIT, MDSplus, and SQL examples are also run by the test suite.
     --8<-- "examples/sql.py"
     ```
 
+## Contributing
+
+--8<-- "README.md:contributing"
+
+#### Testing
+
+--8<-- "README.md:testing"
 
 ## Acknowledgments
 

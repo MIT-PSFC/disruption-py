@@ -256,7 +256,7 @@ The above configuration file may be used to further override any framework confi
 
 ## Getting Started
 
-<!-- --8<-- [start:quickstart] -->
+<!-- --8<-- [start:getting_started] -->
 
 When installed, a simple command-line entry point is available as `disruption-py`.
 
@@ -305,9 +305,11 @@ out = run(*args)
 For more complicated workflows requiring the configuration of all the settings according to the specific user needs, a full-fledged disruption script might be necessary.
 Please refer to our `examples/defaults.py` script for a quickstart workflow with explicit default arguments.
 
-<!-- --8<-- [end:quickstart] -->
+<!-- --8<-- [end:getting_started] -->
 
 ## Contributing
+
+<!-- --8<-- [start:contributing] -->
 
 Make sure you branch off the latest version of our [development branch](https://github.com/MIT-PSFC/disruption-py/tree/dev)!
 
@@ -315,7 +317,11 @@ Make sure you branch off the latest version of our [development branch](https://
 - If you would like to contribute, please [submit a pull request](https://github.com/MIT-PSFC/disruption-py/compare/dev...).
 - If you have general questions, please [start a new discussion](https://github.com/MIT-PSFC/disruption-py/discussions/new?category=q-a).
 
+<!-- --8<-- [end:contributing] -->
+
 #### Testing
+
+<!-- --8<-- [start:testing] -->
 
 In order to validate your code and test your workflows, please:
 
@@ -346,6 +352,7 @@ poetry run pytest
 uv run pytest
 ```
 
+<!-- --8<-- [end:testing] -->
 
 ## Credits
 
