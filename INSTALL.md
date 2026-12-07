@@ -1,9 +1,9 @@
 
 # Installation
 
-<!-- --8<-- [start:public] -->
+<!-- --8<-- [start:installation_list] -->
 
-Several _public_ installations are currently maintained automatically:
+Several _public_ installations are currently maintained automatically for users of the associated computing systems:
 
 - on the C-MOD MFE workstations,
 - on the DIII-D `omega` cluster,
@@ -12,7 +12,11 @@ Several _public_ installations are currently maintained automatically:
 
 A _private_ installation is possible on any machine, either on a personal laptop, or on any experimental cluster.
 
-## Public installations
+<!-- --8<-- [end:installation_list] -->
+
+## Maintained installations
+
+<!-- --8<-- [start:maintained] -->
 
 The MIT PSFC Disruption Studies Group hosts a `disruption-py` installation in a NFS folder.
 
@@ -142,7 +146,8 @@ export PATH=$PATH:$DISPY_DIR/repo/auto:$DISPY_DIR/poetry/bin:$DISPY_DIR/uv
 alias disruption-activate='source "$DISPY_DIR"/repo/auto/activate.sh'
 ```
 
-<!-- --8<-- [end:public] -->
+<!-- --8<-- [start:maintained] -->
+
 
 ## Private installation
 

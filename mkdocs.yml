@@ -28,7 +28,7 @@ extra_css:
 nav:
   - Home:
       - Overview: index.md
-  - Installation:
+  - Setup:
       - Installation: installation/install.md
       - Configuration: installation/configuration.md
       - Data access (MDSplus/SQL): installation/data_access.md

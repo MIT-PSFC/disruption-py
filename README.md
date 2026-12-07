@@ -130,6 +130,7 @@ Other machines require MDSplus support, and possibly SQL database access for ful
 ## Installation
 
 <!-- --8<-- [start:install] -->
+<!-- --8<-- [start:install-overview] -->
 
 DisruptionPy is [open-source on Github](https://github.com/MIT-PSFC/disruption-py/) and [available at PyPI](https://pypi.org/project/disruption-py/)!
 
@@ -153,13 +154,21 @@ We suggest to install DisruptionPy:
 - from the development branch, `dev`, for development workflows;
 - from any other branch, only for testing workflows.
 
+<!-- --8<-- [end:install-overview] -->
+
 ### A) Run pre-installed
 
+<!-- --8<-- [start:pre-installed] -->
+
 If executing on a supported server, installation might not be necessary at all!
+
+<!-- --8<-- [end:pre-installed] -->
 
 Several public installations are currently maintained automatically, as outlined in our [Installation guide](INSTALL.md).
 
 ### B) Install as an application
+
+<!-- --8<-- [start:application] -->
 
 Most users will want to use DisruptionPy as a standalone application.
 
@@ -181,8 +190,11 @@ uvx disruption-py
 # or from Github
 uvx --from git+https://github.com/MIT-PSFC/disruption-py@"${DISPY_BRANCH:-dev}" disruption-py
 ```
+<!-- --8<-- [end:application] -->
 
 ### C) Install as a dependency
+
+<!-- --8<-- [start:dependency] -->
 
 Some users will want to use DisruptionPy as a dependency within their own project.
 
@@ -199,7 +211,11 @@ uv add disruption-py
 pip install disruption-py
 ```
 
+<!-- --8<-- [end:dependency] -->
+
 ### D) Install from source
+
+<!-- --8<-- [start:from_source] -->
 
 Most developers will want to install DisruptionPy from source, in order to be able to modify the codebase as needed.
 
@@ -220,6 +236,8 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -e .
 ```
+
+<!-- --8<-- [end:from_source] -->
 
 For custom development installations, please refer to our [Installation guide](INSTALL.md).
 
