@@ -101,6 +101,11 @@ imas = "/summary/global_quantities/greenwald_fraction/value"
 units = "dimensionless"
 validity = [0, 1.5]
 
+[cmod.physics.attributes.hdl25]
+description = "H-mode density limit risk metric HDL25: nu_star_edge * beta_t_edge^0.8 * rho_star_edge^-0.6 * q95 (Maris 2026, eq. 6), from the raw Thomson edge average."
+units = "dimensionless"
+validity = [1e-2, 1e4]
+
 [cmod.physics.attributes.i_efc]
 description = "Error field correction (EFC) coil current."
 units = "A"
@@ -130,6 +135,11 @@ description = "Elongation calculated using the plasma area and minor radius from
 imas = "/summary/boundary/elongation"
 units = "dimensionless"
 validity = [0.8, 2]
+
+[cmod.physics.attributes.ldl25]
+description = "L-mode density limit risk metric LDL25: nu_star_edge * beta_t_edge^0.4 (Maris 2025; Maris 2026, eq. 2), from the raw Thomson edge average. Equal to 3.5 * lsvm_d."
+units = "dimensionless"
+validity = [1e-3, 1e3]
 
 [cmod.physics.attributes.li]
 description = "Normalized internal inductance, li(3) (EFIT)."

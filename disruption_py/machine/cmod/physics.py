@@ -2127,7 +2127,7 @@ class CmodPhysicsMethods:  # pylint: disable=too-many-public-methods
         """
         Compute every edge/core profile column once per shot and timebase.
 
-        All seven edge/core physics methods read from this cached result, so
+        All nine edge/core physics methods read from this cached result, so
         the EFIT flux grid, the Thomson and ECE reads, and the profile fits
         happen a single time per shot.
 
@@ -2144,7 +2144,7 @@ class CmodPhysicsMethods:  # pylint: disable=too-many-public-methods
         try:
             return CmodEdgeCoreProfiles.compute_all(params)
         # Deliberately broad (mirroring the runner): an unexpected failure must
-        # still cache the all-NaN fallback, or each of the seven methods would
+        # still cache the all-NaN fallback, or each of the nine methods would
         # re-trigger the expensive EFIT/Thomson/ECE reads.
         except Exception as e:  # pylint: disable=broad-exception-caught
             params.logger.warning(f"profiles: unexpected failure: {repr(e)}")
@@ -2392,6 +2392,81 @@ class CmodPhysicsMethods:  # pylint: disable=too-many-public-methods
         """
         data = CmodPhysicsMethods._get_profile_data(params=params)
         return {"lsvm_d": data["lsvm_d"]}
+
+    @staticmethod
+    @physics_method(columns=["ldl25"], tokamak=Tokamak.CMOD)
+    def get_ldl25(params: PhysicsMethodParams):
+        r"""
+        Calculate the L-mode density limit (LDL) risk metric LDL25.
+
+        $$
+        \text{LDL}_{25} = \nu^*_\text{edge}\,\beta_{T,\text{edge}}^{0.4}
+        $$
+
+        is the power law of Maris 2025 that warns of the edge temperature
+        collapse that precedes an LDL disruption, used as the control metric of
+        the DIII-D avoidance experiments of Maris 2026 (which held it below 3).
+        $\beta_{T,\text{edge}}$ is a fraction. It equals `3.5 * lsvm_d`.
+        Computed from the averaged raw (non-fit) edge band values, with the
+        edge band $0.85 \le \rho \le 0.95$.
+
+        Parameters
+        ----------
+        params : PhysicsMethodParams
+            The parameters containing the data connection, shot id and more.
+
+        Returns
+        -------
+        dict
+            A dictionary containing the LDL risk metric (`ldl25`),
+            dimensionless.
+
+        References
+        ----------
+        - eq. (2) and section 3, AD Maris, et al. (2026) DOI:
+        10.1088/1741-4326/ae4efe
+        - eq. (7) AD Maris, et al. (2025) DOI: 10.1088/1741-4326/ad90f0
+        """
+        data = CmodPhysicsMethods._get_profile_data(params=params)
+        return {"ldl25": data["ldl25"]}
+
+    @staticmethod
+    @physics_method(columns=["hdl25"], tokamak=Tokamak.CMOD)
+    def get_hdl25(params: PhysicsMethodParams):
+        r"""
+        Calculate the H-mode density limit (HDL) risk metric HDL25.
+
+        $$
+        \text{HDL}_{25} = \nu^*_\text{edge}\,\beta_{T,\text{edge}}^{0.8}\,
+        \rho_{*,\text{edge}}^{-0.6}\,q_{95}^{1.0}
+        $$
+
+        is the power law identified by the linear support vector machine of
+        Maris 2026 on a five-device database to warn of the anomalous H/L
+        back-transition of the HDL. $\beta_{T,\text{edge}}$ is a fraction and
+        $q_{95}$ is read from the same EFIT tree as the flux grid. The paper
+        gives no boundary value for the metric. Computed from the averaged raw
+        (non-fit) edge band values, with the edge band
+        $0.85 \le \rho \le 0.95$. The metric is computed at all times; it
+        is meant for H-mode phases.
+
+        Parameters
+        ----------
+        params : PhysicsMethodParams
+            The parameters containing the data connection, shot id and more.
+
+        Returns
+        -------
+        dict
+            A dictionary containing the HDL risk metric (`hdl25`),
+            dimensionless.
+
+        References
+        ----------
+        - eq. (6) AD Maris, et al. (2026) DOI: 10.1088/1741-4326/ae4efe
+        """
+        data = CmodPhysicsMethods._get_profile_data(params=params)
+        return {"hdl25": data["hdl25"]}
 
     @staticmethod
     def _is_on_blacklist(shot_id: int) -> bool:

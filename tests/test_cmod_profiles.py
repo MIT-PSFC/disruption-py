@@ -20,6 +20,7 @@ from disruption_py.config import config
 from disruption_py.inout.mds import mdsExceptions
 from disruption_py.machine.cmod.physics import CmodPhysicsMethods
 from disruption_py.machine.cmod.profiles import (
+    DL_RISK_EXPONENTS,
     LSVM_D_COEFF,
     LSVM_D_EXPONENT,
     M_DEUTERON,
@@ -226,6 +227,36 @@ def test_lsvm_d_is_one_on_the_boundary():
     assert doubled[0] == pytest.approx(2.0, rel=1e-12)
 
 
+def test_density_limit_risk_metrics_are_the_power_laws():
+    """LDL25 and HDL25 follow Maris 2026 eqs. (2) and (6); LDL25 = 3.5 lsvm_d."""
+    nu, beta, rho, q95 = (np.array([x]) for x in (5.0, 4e-4, 2e-3, 4.5))
+    ldl25 = CmodEdgeCoreProfiles._dl_risk(
+        nu, beta, rho, q95, DL_RISK_EXPONENTS["ldl25"]
+    )
+    hdl25 = CmodEdgeCoreProfiles._dl_risk(
+        nu, beta, rho, q95, DL_RISK_EXPONENTS["hdl25"]
+    )
+    assert ldl25[0] == pytest.approx(5.0 * 4e-4**0.4, rel=1e-12)
+    assert hdl25[0] == pytest.approx(5.0 * 4e-4**0.8 * 2e-3**-0.6 * 4.5, rel=1e-12)
+    np.testing.assert_allclose(
+        ldl25, LSVM_D_COEFF * CmodEdgeCoreProfiles._lsvm_d(nu, beta), rtol=1e-12
+    )
+
+
+def test_density_limit_risk_metrics_missing_inputs():
+    """LDL25 needs neither rho* nor q95; HDL25 is NaN without a valid q95."""
+    nu, beta, rho = np.array([5.0, 5.0]), np.array([4e-4, 4e-4]), np.array([2e-3] * 2)
+    q95 = np.array([0.0, np.nan])
+    ldl25 = CmodEdgeCoreProfiles._dl_risk(
+        nu, beta, rho * np.nan, q95, DL_RISK_EXPONENTS["ldl25"]
+    )
+    hdl25 = CmodEdgeCoreProfiles._dl_risk(
+        nu, beta, rho, q95, DL_RISK_EXPONENTS["hdl25"]
+    )
+    assert np.all(np.isfinite(ldl25))
+    assert np.all(np.isnan(hdl25))
+
+
 def test_osborne_mtanh_pedestal_shape():
     """The mtanh has the pedestal top/mid/bottom structure."""
     c_0, c_1, top, bottom = 0.98, 0.05, 100.0, 1.0
@@ -272,18 +303,20 @@ def test_coulomb_log_reasonable():
 
 
 def test_region_and_column_registry_consistency():
-    """physics.profile_cols and profiles.all_columns agree on the 27 columns."""
+    """physics.profile_cols and profiles.all_columns agree on the 29 columns."""
     physics_cols = [
         col for cols in CmodPhysicsMethods.profile_cols.values() for col in cols
     ]
     assert len(physics_cols) == 26
     assert len(set(physics_cols)) == 26
-    assert set(physics_cols + ["lsvm_d"]) == set(CmodEdgeCoreProfiles.all_columns())
-    assert len(CmodEdgeCoreProfiles.all_columns()) == 27
+    assert set(physics_cols + ["lsvm_d", "ldl25", "hdl25"]) == set(
+        CmodEdgeCoreProfiles.all_columns()
+    )
+    assert len(CmodEdgeCoreProfiles.all_columns()) == 29
 
 
 def test_every_new_column_has_config_metadata():
-    """Each of the 27 new columns has description/units (+ ordered validity)."""
+    """Each of the 29 new columns has description/units (+ ordered validity)."""
     attrs = config(Tokamak.CMOD).physics.attributes
     for col in CmodEdgeCoreProfiles.all_columns():
         assert col in attrs, f"missing [cmod.physics.attributes.{col}]"

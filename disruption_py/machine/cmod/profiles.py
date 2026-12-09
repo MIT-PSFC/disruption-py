@@ -14,6 +14,7 @@ Implements:
         ** toroidal beta beta_T
     Check Maris 2025, eqs. (2)-(4), plus the L-mode density limit proximity metric of
     eq. (7).
+    * Density limit risk metrics LDL25 and HDL25 (Maris 2026, eqs. 2 and 6)
 
 "Edge" is the band rho in [0.85, 0.95] with rho = sqrt(psi_norm)
 (paper section 2.2); "core" is the analogous band rho in [0.0, 0.2].
@@ -30,6 +31,10 @@ References
 - publication: AD Maris, et al. (2025), "Correlation of the L-mode density
 limit with edge collisionality", Nuclear Fusion 65 016051, DOI: [10.1088/
 1741-4326/ad90f0](https://doi.org/10.1088/1741-4326/ad90f0)
+- publication: AD Maris, et al. (2026), "Real-time avoidance of the L-mode and
+H-mode density limit via machine-learned stability metrics", Nuclear Fusion 66
+056002, DOI: [10.1088/1741-4326/ae4efe](https://doi.org/10.1088/1741-4326/
+ae4efe)
 """
 
 from dataclasses import dataclass, field
@@ -85,6 +90,15 @@ _EFIT_AEQDSK = r"\efit_aeqdsk"
 # beta_T,edge^-0.40, with beta_T,edge as a fraction (NOT a percentage).
 LSVM_D_COEFF = 3.5
 LSVM_D_EXPONENT = -0.40
+
+# Density limit risk metrics, Maris 2026 eq. (2) with K = 1:
+#   R = nu*_edge^A * beta_T,edge^B * rho*_edge^C * q95^D
+# with beta_T,edge as a fraction. Exponents (A, B, C, D) of the L-mode metric
+# LDL25 (Maris 2025) and of the H-mode metric HDL25 (Maris 2026 eq. 6).
+DL_RISK_EXPONENTS: dict[str, tuple[float, float, float, float]] = {
+    "ldl25": (1.0, 0.4, 0.0, 0.0),
+    "hdl25": (1.0, 0.8, -0.6, 1.0),
+}
 
 
 @dataclass
@@ -281,17 +295,18 @@ class CmodEdgeCoreProfiles:
     @staticmethod
     def all_columns() -> list[str]:
         """
-        Return every column produced by `compute_all` (27 in total).
+        Return every column produced by `compute_all` (29 in total).
 
         Returns
         -------
         list of str
-            The 13 edge columns, the 13 core columns, and `lsvm_d`.
+            The 13 edge columns, the 13 core columns, `lsvm_d`, and the
+            density limit risk metrics `ldl25` and `hdl25`.
         """
         cols = []
         for region in RHO_BANDS:
             cols.extend(CmodEdgeCoreProfiles.region_columns(region))
-        return cols + ["lsvm_d"]
+        return cols + ["lsvm_d"] + list(DL_RISK_EXPONENTS)
 
     @staticmethod
     def compute_all(params: PhysicsMethodParams) -> dict:
@@ -302,7 +317,7 @@ class CmodEdgeCoreProfiles:
         profiles once, then reduces them over both rho bands. On unrecoverable
         failures (no EFIT flux grid, a flux grid that fails the axis check, no
         Thomson data) this logs a warning and returns all-NaN columns rather
-        than raising, so that the seven physics methods sharing this (cached)
+        than raising, so that the nine physics methods sharing this (cached)
         computation degrade together without re-triggering the expensive reads.
 
         Parameters
@@ -313,7 +328,7 @@ class CmodEdgeCoreProfiles:
         Returns
         -------
         dict
-            A dictionary with all 27 edge/core columns (see `all_columns`),
+            A dictionary with all 29 edge/core columns (see `all_columns`),
             each an array of `len(params.times)`.
         """
         times = params.times
@@ -419,6 +434,15 @@ class CmodEdgeCoreProfiles:
         result["lsvm_d"] = CmodEdgeCoreProfiles._lsvm_d(
             result["nu_star_edge"], result["beta_t_edge"]
         )
+        q95 = CmodEdgeCoreProfiles._load_q95(params, efit_tree, t_efit)
+        for name, exponents in DL_RISK_EXPONENTS.items():
+            result[name] = CmodEdgeCoreProfiles._dl_risk(
+                result["nu_star_edge"],
+                result["beta_t_edge"],
+                result["rho_star_edge"],
+                q95,
+                exponents,
+            )
         return result
 
     # ------------------------------------------------------------------
@@ -1244,6 +1268,89 @@ class CmodEdgeCoreProfiles:
         beta_t_edge = np.asarray(beta_t_edge, dtype=float)
         with np.errstate(invalid="ignore", divide="ignore"):
             return nu_star_edge / (LSVM_D_COEFF * beta_t_edge**LSVM_D_EXPONENT)
+
+    @staticmethod
+    def _load_q95(params: PhysicsMethodParams, tree: str, t_efit) -> np.ndarray:
+        """
+        Read q95 from one EFIT tree and interpolate it onto `params.times`.
+
+        Read from the same tree as the flux grid and the geometry. Slices
+        without a reconstruction (q95 <= 0) are NaN, and so is the whole array
+        if the node cannot be read.
+
+        Parameters
+        ----------
+        params : PhysicsMethodParams
+            The parameters containing the data connection, shot id and more.
+        tree : str
+            Literal EFIT tree name, matching the flux grid.
+        t_efit : np.ndarray
+            The EFIT timebase of the tree [s].
+
+        Returns
+        -------
+        np.ndarray
+            q95 on `params.times`.
+        """
+        try:
+            q95 = np.asarray(
+                params.get_data(f"{_EFIT_AEQDSK}:qpsib", tree_name=tree), dtype=float
+            )  # []
+        except mdsExceptions.MdsException as e:
+            params.logger.warning(f"profiles: q95 read failed: {repr(e)}")
+            return np.full(len(params.times), np.nan)
+        return interp1(t_efit, np.where(q95 > 0, q95, np.nan), params.times)
+
+    @staticmethod
+    def _dl_risk(nu_star, beta_t, rho_star, q95, exponents) -> np.ndarray:
+        r"""
+        Density limit risk metric (Maris 2026 eq. 2, with $K = 1$).
+
+        $$
+        \mathcal{R} = \nu_*^A\,\beta_T^B\,\rho_*^C\,q_{95}^D
+        $$
+
+        evaluated with the edge band values ($0.85 \le \rho \le 0.95$) and
+        $\beta_T$ as a fraction. With the exponents of `DL_RISK_EXPONENTS`:
+
+        - LDL25 $= \nu_{*,\mathrm{edge}}\,\beta_{T,\mathrm{edge}}^{0.4}$, the
+        L-mode density limit metric of Maris 2025; it equals `LSVM_D_COEFF *
+        lsvm_d`
+        - HDL25 $= \nu_{*,\mathrm{edge}}\,\beta_{T,\mathrm{edge}}^{0.8}\,
+        \rho_{*,\mathrm{edge}}^{-0.6}\,q_{95}^{1.0}$, the H-mode density limit
+        metric of Maris 2026 (eq. 6)
+
+        A factor with a zero exponent is not used. A used factor that is not
+        positive gives NaN.
+
+        Parameters
+        ----------
+        nu_star, beta_t, rho_star : array_like
+            Edge collisionality, toroidal beta (fraction) and normalized
+            gyroradius.
+        q95 : array_like
+            Safety factor at 95% of the poloidal flux.
+        exponents : tuple of float
+            The exponents `(A, B, C, D)`.
+
+        Returns
+        -------
+        np.ndarray
+            The risk metric, dimensionless.
+
+        References
+        -------
+        - publication: AD Maris, et al. (2026), Nuclear Fusion 66 056002,
+        DOI: [10.1088/1741-4326/ae4efe](https://doi.org/10.1088/1741-4326/
+        ae4efe), eqs. (2) and (6)
+        """
+        risk = 1.0
+        for value, exponent in zip((nu_star, beta_t, rho_star, q95), exponents):
+            if exponent == 0:
+                continue
+            value = np.asarray(value, dtype=float)
+            risk = risk * np.where(value > 0, value, np.nan) ** exponent
+        return risk
 
     # ------------------------------------------------------------------
     # Per-region assembly
