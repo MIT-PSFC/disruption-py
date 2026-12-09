@@ -632,21 +632,24 @@ class CmodEdgeCoreProfiles:
     @staticmethod
     def _try_load_time_profile(params: PhysicsMethodParams, path, tree, times):
         """
-        Load a [time, profile] node oriented to `[nt, npsi]`; None on failure.
+        Load a profile-vs-time node as `[nt, npsi]`; None on failure.
 
-        Each profile column is interpolated onto `times` (the psirz timebase)
-        if the node has its own timebase.
+        C-Mod stores these nodes (e.g. fpol) as `[npsi, nt]` in numpy layout:
+        dimension 0 is time and dimension 1 is the flux index. Each profile
+        column is interpolated onto `times` (the psirz timebase) if the node
+        has its own timebase.
         """
         try:
-            data, t = params.get_data_with_dims(path, tree_name=tree, dim_nums=[1])
+            # Time is dimension 0. Reading dimension 1 (the flux index) as time
+            # gave an [nt, nt] array, and a B_T from the wrong time slice.
+            data, t = params.get_data_with_dims(path, tree_name=tree, dim_nums=[0])
         except mdsExceptions.MdsException:
             return None
         data = np.asarray(data, dtype=float)
         t = np.asarray(t, dtype=float)
-        if data.ndim != 2:
+        if data.ndim != 2 or data.shape[1] != len(t):
             return None
-        if data.shape[0] != len(t) and data.shape[1] == len(t):
-            data = data.T
+        data = data.T  # [nt, npsi]
         if data.shape[0] != len(times):
             out = np.empty((len(times), data.shape[1]))
             for j in range(data.shape[1]):

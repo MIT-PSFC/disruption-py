@@ -97,6 +97,17 @@ def test_flux_grid_is_right_on_a_shot_with_positive_ip(grid):
     assert loaded.rz2rho(R_AXIS + A_MINOR, 0.0, 1.0)[0] == pytest.approx(1.0, abs=1e-5)
 
 
+@pytest.mark.parametrize("n_psi", [5, 3])  # 3 = len(times): same length as time
+def test_fpol_is_loaded_as_time_by_flux_index(grid, n_psi):
+    """fpol[it, k] is F at time slice it and flux index k; B_T on axis uses it."""
+    fake = _FakeParams(grid, n_psi=n_psi)
+    loaded = CmodEdgeCoreProfiles._load_flux_grid(fake, "efit21")
+    np.testing.assert_array_equal(loaded.fpol, fake.fpol.T)
+    r_0 = np.full(len(grid.times), R_AXIS)
+    bt = CmodEdgeCoreProfiles._bt_on_axis(loaded, r_0, grid.times)
+    np.testing.assert_allclose(bt, np.abs(fake.fpol[0]) / R_AXIS)
+
+
 def test_rho_axis_lcfs_and_band(grid):
     """rho is 0 on the axis, 1 on the LCFS, and linear in minor radius."""
     assert grid.rz2rho(R_AXIS, 0.0, 1.0)[0] == pytest.approx(0.0, abs=1e-5)
