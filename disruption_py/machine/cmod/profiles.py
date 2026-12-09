@@ -69,6 +69,11 @@ M_DEUTERON = const.physical_constants["deuteron mass"][0]  # [kg]
 # hence nu*) meaningless; such time slices are returned as NaN.
 MIN_IP = 1e4  # [A]
 
+# A flux mapping is accepted only if |psi_N| on the magnetic axis (median over
+# a few EFIT slices) is below this value. It is ~0 for a right mapping and far
+# from 0 when the axis/boundary flux has the wrong sign.
+MAX_AXIS_PSIN = 0.05
+
 # C-Mod MDSplus node paths.
 _TS_CORE_NODE = ".yag_new.results.profiles"
 _TS_CORE_R = ".yag.results.param:r"  # vertical-system major radius [m]
@@ -295,10 +300,10 @@ class CmodEdgeCoreProfiles:
 
         Reads the EFIT flux grid, the geometry, and the Thomson and ECE
         profiles once, then reduces them over both rho bands. On unrecoverable
-        read failures (no EFIT flux grid, no Thomson data) this logs a warning
-        and returns all-NaN columns rather than raising, so that the seven
-        physics methods sharing this (cached) computation degrade together
-        without re-triggering the expensive reads.
+        failures (no EFIT flux grid, a flux grid that fails the axis check, no
+        Thomson data) this logs a warning and returns all-NaN columns rather
+        than raising, so that the seven physics methods sharing this (cached)
+        computation degrade together without re-triggering the expensive reads.
 
         Parameters
         ----------
@@ -332,9 +337,25 @@ class CmodEdgeCoreProfiles:
             a_efit, r0_efit, kappa_efit, t_efit = CmodEdgeCoreProfiles._load_geometry(
                 params, efit_tree
             )
+            z0_efit = np.asarray(
+                params.get_data(f"{_EFIT_AEQDSK}:zmagx/100", tree_name=efit_tree),
+                dtype=float,
+            )  # [m]
         except mdsExceptions.MdsException as e:
             params.logger.warning(
                 f"profiles: geometry read from '{efit_tree}' failed: {repr(e)}"
+            )
+            return empty
+
+        # Guard against a wrong flux coordinate (rho): the magnetic axis must
+        # map to psi_N ~ 0. All-NaN columns are better than wrong ones.
+        psin_axis = CmodEdgeCoreProfiles._axis_psin_median(
+            grid, r0_efit, z0_efit, t_efit
+        )
+        if not np.isfinite(psin_axis) or psin_axis > MAX_AXIS_PSIN:
+            params.logger.warning(
+                f"profiles: |psi_N| on the magnetic axis is {psin_axis:.2f} with"
+                f" EFIT tree '{efit_tree}' (expected ~0); rho mapping rejected"
             )
             return empty
         a_minor = interp1(t_efit, a_efit, times)
@@ -703,6 +724,44 @@ class CmodEdgeCoreProfiles:
             elif grid.bcentr is not None and grid.rcentr is not None:
                 bt[i] = abs(grid.bcentr[it] * grid.rcentr[it]) / r0_val
         return bt
+
+    @staticmethod
+    def _axis_psin_median(
+        grid: _EfitFluxGrid, r0_efit, z0_efit, t_efit, n_slices: int = 9
+    ) -> float:
+        r"""
+        Return the median $|\psi_N|$ on the magnetic axis over a few EFIT slices.
+
+        A right flux mapping gives ~0. If the axis/boundary flux has the wrong
+        sign, $\psi_N$ on the axis equals $C = 2\,ssimag / (ssimag - ssibry)$
+        (see `_load_flux_grid`), far from 0: rho decreases outward ($C > 0$)
+        or is clipped to 0 everywhere ($C \le 0$). $\psi_N$ is used instead
+        of rho because the clip at 0 hides the second case.
+
+        Parameters
+        ----------
+        grid : _EfitFluxGrid
+            The loaded flux grid.
+        r0_efit, z0_efit : np.ndarray
+            Magnetic-axis major radius and height on the EFIT timebase [m].
+        t_efit : np.ndarray
+            The EFIT timebase [s].
+        n_slices : int, optional
+            Number of time slices sampled, by default 9.
+
+        Returns
+        -------
+        float
+            Median of $|\psi_N|$ at the axis; NaN if no slice has an axis.
+        """
+        valid = np.flatnonzero(np.isfinite(r0_efit) & (r0_efit > 0))
+        if valid.size == 0:
+            return np.nan
+        pick = valid[
+            np.linspace(0, valid.size - 1, min(n_slices, valid.size)).astype(int)
+        ]
+        psin = [grid.psinorm(r0_efit[i], z0_efit[i], t_efit[i])[0] for i in pick]
+        return float(np.nanmedian(np.abs(psin)))
 
     # ------------------------------------------------------------------
     # Diagnostic readers

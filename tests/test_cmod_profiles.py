@@ -10,6 +10,8 @@ synthetic analytic equilibrium, so they run without MDSplus access.
 # The tests deliberately exercise the internal helpers of the profiles module.
 # pylint: disable=protected-access
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 import scipy.constants as const
@@ -21,6 +23,7 @@ from disruption_py.machine.cmod.profiles import (
     LSVM_D_COEFF,
     LSVM_D_EXPONENT,
     M_DEUTERON,
+    MAX_AXIS_PSIN,
     CmodEdgeCoreProfiles,
     _EfitFluxGrid,
 )
@@ -106,6 +109,26 @@ def test_fpol_is_loaded_as_time_by_flux_index(grid, n_psi):
     r_0 = np.full(len(grid.times), R_AXIS)
     bt = CmodEdgeCoreProfiles._bt_on_axis(loaded, r_0, grid.times)
     np.testing.assert_allclose(bt, np.abs(fake.fpol[0]) / R_AXIS)
+
+
+@pytest.mark.parametrize("psi_axis", [-0.1, 0.1])
+def test_axis_check_flags_a_wrong_flux_coordinate(grid, psi_axis):
+    """|psi_N| on the axis is ~0 for a right mapping, large for negated flux."""
+    n_t = len(grid.times)
+    r_0, z_0 = np.full(n_t, R_AXIS), np.zeros(n_t)
+    right = replace(
+        grid,
+        psirz=grid.psirz + psi_axis,
+        psi_axis=np.full(n_t, psi_axis),
+        psi_bdry=np.full(n_t, psi_axis + A_MINOR**2),
+    )
+    wrong = replace(right, psi_axis=-right.psi_axis, psi_bdry=-right.psi_bdry)
+    check = CmodEdgeCoreProfiles._axis_psin_median
+    assert check(right, r_0, z_0, grid.times) == pytest.approx(0.0, abs=1e-5)
+    assert check(wrong, r_0, z_0, grid.times) > MAX_AXIS_PSIN
+    if psi_axis > 0:
+        # rho is clipped to 0 everywhere, so rho on the axis alone looks right
+        assert wrong.rz2rho(R_AXIS, 0.0, 1.0)[0] == 0.0
 
 
 def test_rho_axis_lcfs_and_band(grid):
