@@ -15,6 +15,7 @@ import pytest
 import scipy.constants as const
 
 from disruption_py.config import config
+from disruption_py.inout.mds import mdsExceptions
 from disruption_py.machine.cmod.physics import CmodPhysicsMethods
 from disruption_py.machine.cmod.profiles import (
     LSVM_D_COEFF,
@@ -27,6 +28,7 @@ from disruption_py.machine.tokamak import Tokamak
 
 R_AXIS = 0.68
 A_MINOR = 0.22
+PSI_AXIS = -0.1  # flux on the magnetic axis served by `_FakeParams` [Wb/rad]
 
 
 @pytest.fixture(name="grid")
@@ -48,6 +50,51 @@ def grid_fixture() -> _EfitFluxGrid:
         bcentr=np.full(3, 5.4),
         rcentr=np.full(3, R_AXIS),
     )
+
+
+class _FakeParams:
+    """
+    Stand-in for PhysicsMethodParams that serves one synthetic EFIT tree.
+
+    The nodes mimic a C-Mod shot with Ip > 0: the g-file scalars ssimag/ssibry
+    have the sign of psirz, the a-file scalars simagx/sibdry the opposite one.
+    fpol is stored as `[npsi, nt]`, with time on dimension 0.
+    """
+
+    def __init__(self, grid: _EfitFluxGrid, n_psi: int = 5):
+        n_t = len(grid.times)
+        psi_bdry = PSI_AXIS + A_MINOR**2
+        self.fpol = (
+            -3.6 - 0.1 * np.arange(n_psi)[:, None] - 0.01 * np.arange(n_t)[None, :]
+        )  # [npsi, nt]
+        self.nodes = {
+            r"\efit_geqdsk:psirz": (
+                grid.psirz + PSI_AXIS,
+                grid.rgrid,
+                grid.zgrid,
+                grid.times,
+            ),
+            r"\efit_geqdsk:ssimag": (np.full(n_t, PSI_AXIS), grid.times),
+            r"\efit_geqdsk:ssibry": (np.full(n_t, psi_bdry), grid.times),
+            r"\efit_aeqdsk:simagx": (np.full(n_t, -PSI_AXIS), grid.times),
+            r"\efit_aeqdsk:sibdry": (np.full(n_t, -psi_bdry), grid.times),
+            r"\efit_geqdsk:fpol": (self.fpol, grid.times, np.arange(n_psi)),
+        }
+
+    def get_data_with_dims(self, path, tree_name=None, dim_nums=None):
+        """Return the node data followed by the requested dimensions."""
+        del tree_name
+        if path not in self.nodes:
+            raise mdsExceptions.MdsException(f"no node {path}")
+        data, *dims = self.nodes[path]
+        return (data, *[dims[i] for i in dim_nums or [0]])
+
+
+def test_flux_grid_is_right_on_a_shot_with_positive_ip(grid):
+    """rho is 0 on the axis and 1 on the LCFS when the a-file flux is negated."""
+    loaded = CmodEdgeCoreProfiles._load_flux_grid(_FakeParams(grid), "efit21")
+    assert loaded.rz2rho(R_AXIS, 0.0, 1.0)[0] == pytest.approx(0.0, abs=1e-5)
+    assert loaded.rz2rho(R_AXIS + A_MINOR, 0.0, 1.0)[0] == pytest.approx(1.0, abs=1e-5)
 
 
 def test_rho_axis_lcfs_and_band(grid):

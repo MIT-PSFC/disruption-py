@@ -88,11 +88,12 @@ class _EfitFluxGrid:
     EFIT equilibrium quantities needed for the rho and |B_T| mappings.
 
     Arrays use SI units. `psirz` is stored as `[nt, nz, nr]` (poloidal flux
-    per radian, the EFIT convention; only differences/normalizations are used,
-    so the COCOS sign and 2*pi factor cancel). `fpol` is `F = R*B_phi` on a
-    uniform normalized-poloidal-flux grid `[0, 1]` of length `npsi`
-    (`[nt, npsi]`). Array layouts follow the EFIT g-file convention; the whole
-    grid is loaded eagerly by `CmodEdgeCoreProfiles._load_flux_grid`.
+    per radian, the EFIT convention). `psi_axis` and `psi_bdry` must have the
+    sign of `psirz`; the sign and the 2*pi factor then cancel in the
+    normalization. `fpol` is `F = R*B_phi` on a uniform
+    normalized-poloidal-flux grid `[0, 1]` of length `npsi` (`[nt, npsi]`).
+    Array layouts follow the EFIT g-file convention; the whole grid is loaded
+    eagerly by `CmodEdgeCoreProfiles._load_flux_grid`.
     """
 
     times: np.ndarray  # [nt], [s]
@@ -128,8 +129,9 @@ class _EfitFluxGrid:
         Normalized poloidal flux $\psi_N = (\psi - \psi_a)/(\psi_b - \psi_a)$.
 
         Bivariate-spline interpolation of psi on the regular (R, Z) grid at the
-        EFIT slice nearest `t`. $\psi_N$ is sign-robust (independent of the
-        COCOS sign of psi) and equals 0 on the magnetic axis and 1 on the LCFS.
+        EFIT slice nearest `t`. $\psi_N$ equals 0 on the magnetic axis and 1 on
+        the LCFS, provided that `psi_axis` and `psi_bdry` have the sign of
+        `psirz` (see `CmodEdgeCoreProfiles._load_flux_grid`).
 
         Parameters
         ----------
@@ -403,12 +405,22 @@ class CmodEdgeCoreProfiles:
     # ------------------------------------------------------------------
     @staticmethod
     def _load_flux_grid(params: PhysicsMethodParams, tree: str) -> _EfitFluxGrid:
-        """
+        r"""
         Load the EFIT flux grid from one EFIT tree.
 
-        Reads psirz (with its three dim arrays), the a-file scalars
-        simagx/sibdry (interpolated onto the psirz timebase), and best-effort
-        fpol/bcentr/rcentr for the |B_T| mapping.
+        Reads psirz (with its three dim arrays), the g-file scalars
+        ssimag/ssibry (flux on the magnetic axis and on the boundary), and
+        best-effort fpol/bcentr/rcentr for the |B_T| mapping.
+
+        The a-file scalars simagx/sibdry must not be used. On C-Mod shots with
+        Ip > 0 they are the exact negatives of ssimag/ssibry, and normalizing
+        psirz with them gives a wrong flux coordinate:
+
+        $\psi_{N,wrong} = C - \psi_{N,true}$, with
+        $C = 2\,ssimag / (ssimag - ssibry)$
+
+        so rho decreases outward ($C > 0$) or is clipped to 0 in the whole
+        plasma ($C \le 0$).
 
         Parameters
         ----------
@@ -439,11 +451,15 @@ class CmodEdgeCoreProfiles:
             np.asarray(d_2, dtype=float),
         )
 
+        # Flux on the axis and on the boundary from the g-file (ssimag, ssibry):
+        # same sign and timebase as psirz. The a-file simagx/sibdry are negated
+        # on C-Mod shots with Ip > 0, which gave a wrong flux coordinate (rho):
+        #   psi_N_wrong = C - psi_N_true,    C = 2*ssimag / (ssimag - ssibry)
         psi_axis, t_axis = params.get_data_with_dims(
-            f"{_EFIT_AEQDSK}:simagx", tree_name=tree, dim_nums=[0]
+            f"{_EFIT_GEQDSK}:ssimag", tree_name=tree, dim_nums=[0]
         )  # [Wb/rad], [s]
         psi_bdry, t_bdry = params.get_data_with_dims(
-            f"{_EFIT_AEQDSK}:sibdry", tree_name=tree, dim_nums=[0]
+            f"{_EFIT_GEQDSK}:ssibry", tree_name=tree, dim_nums=[0]
         )  # [Wb/rad], [s]
         psi_axis = np.interp(
             times, np.asarray(t_axis, dtype=float), np.asarray(psi_axis, dtype=float)
