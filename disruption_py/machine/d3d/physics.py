@@ -21,6 +21,7 @@ from disruption_py.core.utils.math import (
     matlab_gsastd,
     matlab_power,
 )
+from disruption_py.core.utils.misc import mask_negative
 from disruption_py.inout.mds import MDSplus, mdsExceptions
 from disruption_py.machine.d3d.util import D3DUtilMethods
 from disruption_py.machine.tokamak import Tokamak
@@ -30,34 +31,6 @@ class D3DPhysicsMethods:
     """
     A class to retrieve and calculate physics-related data for DIII-D.
     """
-
-    @staticmethod
-    @physics_method(columns=["time_until_disrupt"], tokamak=Tokamak.D3D)
-    def get_time_until_disrupt(params: PhysicsMethodParams):
-        """
-        Calculate the time until disruption. If the shot does not disrupt, return NaN.
-
-        Currently, the disruption time is queried from the `DISRUPTIONS` table
-        in the SQL database of each machine. These disruption times were calculated
-        using Robert Granetz's routine.
-
-        Parameters
-        ----------
-        params : PhysicsMethodParams
-            The parameters containing the disruption information and times.
-
-        Returns
-        -------
-        dict
-            A dictionary with a single key `time_until_disrupt`.
-
-        References
-        -------
-        - issues: #[223](https://github.com/MIT-PSFC/disruption-py/issues/223)
-        """
-        if params.disrupted:
-            return {"time_until_disrupt": params.disruption_time - params.times}
-        return {"time_until_disrupt": [np.nan]}
 
     @staticmethod
     @physics_method(columns=["h98"], tokamak=Tokamak.D3D)
@@ -90,7 +63,7 @@ class D3DPhysicsMethods:
             )
             t_h_98 /= 1e3  # [ms] -> [s]
             h_98 = interp1(t_h_98, h_98, params.times, "linear")
-            output["h98"] = h_98
+            output["h98"] = mask_negative(h_98)
         except ValueError as e:
             params.logger.warning("Failed to get H98 signal. Returning NaNs.")
             params.logger.opt(exception=True).debug(e)
@@ -126,7 +99,7 @@ class D3DPhysicsMethods:
             h_alpha, t_h_alpha = params.get_data_with_dims(r"\fs04", tree_name="d3d")
             t_h_alpha /= 1e3  # [ms] -> [s]
             h_alpha = interp1(t_h_alpha, h_alpha, params.times, "linear")
-            output["h_alpha"] = h_alpha
+            output["h_alpha"] = mask_negative(h_alpha)
         except ValueError as e:
             params.logger.warning("Failed to get H_alpha signal. Returning NaNs.")
             params.logger.opt(exception=True).debug(e)
@@ -279,6 +252,7 @@ class D3DPhysicsMethods:
         p_input = p_ohm + p_nbi + p_ech  # [W]
         rad_fraction = p_rad / p_input
         rad_fraction[np.isinf(rad_fraction)] = np.nan
+        rad_fraction = mask_negative(rad_fraction)
 
         return {
             "p_rad": p_rad,
@@ -422,6 +396,7 @@ class D3DPhysicsMethods:
                 r" Use \d3d:denv2 instead."
             )
         ne = ne * 1.0e6  # [cm^3] -> [m^3]
+        ne = mask_negative(ne)
         t_ne = t_ne / 1.0e3  # [ms] -> [s]
         dne_dt = np.gradient(ne, t_ne)
         # NOTE: t_ne has higher resolution than efit_time so t_ne[0] < efit_time[0]
@@ -455,6 +430,7 @@ class D3DPhysicsMethods:
             with np.errstate(divide="ignore"):
                 n_g = ip / 1.0e6 / (np.pi * a_minor**2)  # [MA/m^2]
                 g_f = ne / n_g * 1e-20
+            g_f = mask_negative(g_f)
         except (mdsExceptions.MdsException, ValueError) as e:
             # TODO: Confirm that there is a separate exception if ptdata name doesn't exist
             params.logger.warning("Failed to compute Greenwald fraction.")
@@ -509,6 +485,7 @@ class D3DPhysicsMethods:
         )  # [10^19 m^-3]
         t_ne_rt = t_ne_rt / 1.0e3  # [ms] to [s]
         ne_rt = ne_rt * 1.0e19  # [10^19 m^-3] -> [m^-3]
+        ne_rt = mask_negative(ne_rt)
         dne_dt_rt = np.gradient(ne_rt, t_ne_rt)  # [m^-3/s]
         ne_rt = interp1(t_ne_rt, ne_rt, params.times, "linear")
         dne_dt_rt = interp1(t_ne_rt, dne_dt_rt, params.times, "linear")
@@ -549,6 +526,7 @@ class D3DPhysicsMethods:
             with np.errstate(divide="ignore"):
                 n_g_rt = ip_rt / (np.pi * a_minor_rt**2)  # [MA/m^2]
                 g_f_rt = ne_rt / 1.0e20 / n_g_rt
+            g_f_rt = mask_negative(g_f_rt)
         except ValueError as e:
             params.logger.warning("Failed to compute Greenwald fraction rt.")
             params.logger.opt(exception=True).debug(e)
@@ -1356,10 +1334,10 @@ class D3DPhysicsMethods:
             rad_xdiv = interp1(p_rad["t"], rad_xdiv, params.times)
 
         return {
-            "te_peaking_cva_rt": te_pf,
-            "ne_peaking_cva_rt": ne_pf,
-            "prad_peaking_cva_rt": rad_cva,
-            "prad_peaking_xdiv_rt": rad_xdiv,
+            "te_peaking_cva_rt": mask_negative(te_pf),
+            "ne_peaking_cva_rt": mask_negative(ne_pf),
+            "prad_peaking_cva_rt": mask_negative(rad_cva),
+            "prad_peaking_xdiv_rt": mask_negative(rad_xdiv),
         }
 
     @staticmethod
@@ -1452,7 +1430,7 @@ class D3DPhysicsMethods:
         else:
             zeff = np.zeros(len(params.times))
             params.logger.verbose("No zeff data found in this shot.")
-        return {"z_eff": zeff}
+        return {"z_eff": mask_negative(zeff)}
 
     @staticmethod
     @physics_method(columns=["kappa_area"], tokamak=Tokamak.D3D)
@@ -1492,7 +1470,7 @@ class D3DPhysicsMethods:
         invalid_indices = np.where(chisq > 50)
         kappa_area[invalid_indices] = np.nan
         kappa_area = interp1(t, kappa_area, params.times)
-        return {"kappa_area": kappa_area}
+        return {"kappa_area": mask_negative(kappa_area)}
 
     @staticmethod
     @physics_method(
@@ -1576,6 +1554,7 @@ class D3DPhysicsMethods:
         if aminor is not None:
             aminor[invalid_indices] = np.nan
             aminor = interp1(efit_time, aminor, params.times, "linear")
+            aminor = mask_negative(aminor)
         else:
             aminor = [np.nan]
         return {"delta": delta, "squareness": squareness, "aminor": aminor}
