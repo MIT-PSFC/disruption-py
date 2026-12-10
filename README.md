@@ -410,14 +410,14 @@ For a complete list of contributors, please refer to the [Contributors](https://
 <!-- --8<-- [end:credits] -->
 
 ## Citation
-<!-- --8<-- [start:citing] -->
+<!-- --8<-- [start:citation] -->
 
 DisruptionPy can be cited as follows:
 
 - GL Trevisan, _et al._ (2026), _"DisruptionPy: An open-source physics-based scientific framework for disruption analysis of fusion plasmas"_, Journal of Open Source Software **11** 119, DOI: [10.21105/joss.09364](https://doi.org/10.21105/joss.09364)
 - GL Trevisan, _et al._ (2024), _"DisruptionPy: An open-source physics-based scientific framework for disruption analysis of fusion plasmas"_, Zenodo, DOI: [10.5281/zenodo.13935223](https://doi.org/10.5281/zenodo.13935223)
 
-<!-- --8<-- [end:citing] -->
+<!-- --8<-- [end:citation] -->
 
 A list of works derived from DisruptionPy can be found in [REFERENCES.md](REFERENCES.md).
 

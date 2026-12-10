@@ -6,12 +6,12 @@ While you can define your own, existing built-in physics methods are defined ins
 
 For more information on available methods please see the built-in method documentation pages:
 
-- [Generic Physics Methods](../../devices/generic.md)
-- [C-Mod Physics Methods](../../devices/cmod/physics_methods.md)
-- [DIII-D Physics Methods](../../devices/d3d/physics_methods.md)
-- [EAST Physics Methods](../../devices/east/physics_methods.md)
-- [HBT-EP Physics Methods](../../devices/hbtep/physics_methods.md)
-- [MAST Physics Methods](../../devices/mast/physics_methods.md)
+- [Generic Physics Methods](generic.md)
+- [C-Mod Physics Methods](cmod.md)
+- [DIII-D Physics Methods](d3d.md)
+- [EAST Physics Methods](east.md)
+- [HBT-EP Physics Methods](hbtep.md)
+- [MAST Physics Methods](mast.md)
 
 ## Custom Physics Methods { .doc .doc-heading }
 Users of DisruptionPy can create their own custom physics methods by adding the [`@physics_method`][disruption_py.core.physics_method.decorator.physics_method] decorator to a method. These custom physics methods can then be passed as the `custom_physics_methods` parameter in [`RetrievalSettings`][disruption_py.settings.retrieval_settings] and their results will be included alongside those returned by the built-in methods. See [Physics Method Decorators](decorators.md) for more details on decorators.

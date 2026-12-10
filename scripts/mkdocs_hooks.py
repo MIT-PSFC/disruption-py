@@ -10,10 +10,10 @@ point anywhere. This hook rewrites such links to the documentation page that
 carries the same content, after snippets are expanded and before MkDocs
 resolves and validates links.
 
-Example, for a section of README.md pasted into docs/installation/install.md:
+Example, for a section of README.md pasted into docs/setup/installation.md:
 
     [Installation guide](INSTALL.md)
-    -> [Installation guide](/installation/install.md)
+    -> [Installation guide](/setup/installation.md)
 
 The same applies to links to README.md sections that have a page of their own
 in the documentation: in-page anchors within README.md, such as
@@ -34,7 +34,7 @@ from markdown.preprocessors import Preprocessor
 # Values: the documentation page with the same content, relative to docs/.
 # To handle another file, add a line here; the pattern below picks it up.
 REPO_FILE_TO_PAGE = {
-    "INSTALL.md": "installation/install.md",
+    "INSTALL.md": "setup/installation.md",
     "README.md": "index.md",
     "REFERENCES.md": "references.md",
 }

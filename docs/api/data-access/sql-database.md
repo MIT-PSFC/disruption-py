@@ -18,4 +18,3 @@ examples/sql.py
 	  show_root_heading: false
 	  show_root_toc_entry: false
 	  filters: ["!^_[^_]"]
-        

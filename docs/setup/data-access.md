@@ -1,8 +1,8 @@
-# Data access (MDSplus/SQL)
+# Data access
 
 --8<-- "README.md:devices_access"
 
-See [Supported devices](../devices/index.md) for which data sources each device requires.
+See [Devices](../devices/index.md) for which data sources each device requires.
 
 ## Pre-requisites
 

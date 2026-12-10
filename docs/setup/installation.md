@@ -1,4 +1,4 @@
-# Installation guide
+# Installation
 
 ## Overview
 
@@ -34,7 +34,7 @@ Several public installations are currently maintained automatically, as outlined
 
 --8<-- "INSTALL.md:private_intro"
 
-Non-Python pre-requisites (MDSplus and SQL drivers) are described in [Data access](data_access.md).
+Non-Python pre-requisites (MDSplus and SQL drivers) are described in [Data access](data-access.md).
 
 ### Requirements
 

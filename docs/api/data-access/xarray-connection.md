@@ -18,7 +18,7 @@ file_path = "mast/level2/shots"
 Each shot is opened as an Xarray `DataTree` from `{endpoint_url}/{file_path}/{shot_id}.{file_ext}`.
 Files with the `zarr` extension are read with the Zarr engine, and any other extension with the NetCDF4 engine.
 
-To read from a local copy of the data instead, override these values in your [user configuration file](../../installation/configuration.md), for example:
+To read from a local copy of the data instead, override these values in your [user configuration file](../../setup/configuration.md), for example:
 
 ```toml
 # ~/.config/disruption-py/user.toml

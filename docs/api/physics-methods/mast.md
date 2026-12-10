@@ -1,4 +1,4 @@
-## Built-in Methods For MAST { .doc .doc-heading }
+## MAST Physics Methods { .doc .doc-heading }
 ::: disruption_py.machine.mast.efit
     handler: python
 	options:
