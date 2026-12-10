@@ -2,7 +2,7 @@
 
 --8<-- "README.md:devices_access"
 
-See [Devices](../devices/index.md) for which data sources each device requires.
+--8<-- "README.md:devices_sources"
 
 ## Pre-requisites
 
