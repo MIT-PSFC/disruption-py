@@ -43,7 +43,7 @@ nav:
   - API:
       - api/index.md
       - Entry points:
-        - Entry points: api/entry-points.md
+          - Entry points: api/entry-points.md
       - Data access:
           - Data Connection: api/data-access/data-connection.md
           - MDSplus Connection: api/data-access/mds-connection.md
