@@ -10,7 +10,7 @@ from disruption_py.config import config
 from disruption_py.core.physics_method.decorator import physics_method
 from disruption_py.core.physics_method.params import PhysicsMethodParams
 from disruption_py.core.utils.math import interp1
-from disruption_py.core.utils.misc import mask_negative
+from disruption_py.core.utils.misc import mask_negative, mask_over_threshold
 from disruption_py.machine.tokamak import Tokamak
 
 
@@ -89,33 +89,13 @@ class D3DEfitMethods:
             params.get_data(r"\efit_a_eqdsk:atime", tree_name="_efit_tree") / 1.0e3
         )  # [ms] -> [s]
 
-        # pylint: disable=duplicate-code
-        threshold = (
-            config(params.tokamak)
-            .get("physics", {})
-            .get("efit_thresholds", {})
-            .get("terror")
+        thresholds = (
+            config(params.tokamak).get("physics", {}).get("efit_thresholds", {})
         )
-        if not threshold:
-            params.logger.warning("Ignoring `terror` threshold...")
-        else:
-            params.logger.debug(
-                "Enforcing threshold: `terror` < {threshold}", threshold=threshold
-            )
-            (invalid_indices,) = np.where(efit_data["terror"] > threshold)
-            params.logger.debug(
-                "Removing {invalid:,} out of {total:,} time slices, "
-                "valid slices are {percent:.1f}%.",
-                invalid=len(invalid_indices),
-                total=len(efit_time),
-                percent=100 * (len(efit_time) - len(invalid_indices)) / len(efit_time),
-            )
-            for param in efit_data.values():
-                param[invalid_indices] = np.nan
-        # pylint: enable=duplicate-code
+        efit_data = mask_over_threshold(
+            params=efit_data, thresholds=thresholds, log=params.logger
+        )
 
-        for param in efit_data:
-            efit_data[param][invalid_indices] = np.nan
         for param in D3DEfitMethods.efit_nonneg_cols:
             efit_data[param] = mask_negative(efit_data[param])
         for deriv_param, param in D3DEfitMethods.efit_derivs.items():

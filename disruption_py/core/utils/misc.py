@@ -273,6 +273,82 @@ def mask_negative(values: np.ndarray, mask_zero: bool = False) -> np.ndarray:
     return masked_values
 
 
+def mask_over_threshold(
+    params: Dict[str, np.ndarray], thresholds: Dict[str, float], log: Type[logger]
+) -> Dict[str, np.ndarray]:
+    """
+    Mask dictionary values that exceed specified per-parameter thresholds.
+
+    Parameters
+    ----------
+    params : Dict[str, np.ndarray]
+        Dictionary containing parameter names as keys and their corresponding
+        values as numpy arrays.
+    thresholds : Dict[str, float]
+        Dictionary containing parameter names as keys and their corresponding
+        threshold values. If a parameter's value exceeds its threshold, it will
+        be masked (set to NaN).
+    log : Type[logger]
+        Logger instance for logging debug and warning messages.
+
+    Returns
+    -------
+    Dict[str, np.ndarray]
+        A new dictionary with the same keys as `params`, where values exceeding
+        their respective thresholds are replaced with NaN.
+    """
+
+    invalid = set()
+    total = None
+
+    for param, thresh in thresholds.items():
+        param = param.lower()
+
+        if param not in params:
+            log.debug("Ignoring `{param}`: missing variable", param=param)
+            continue
+
+        if not thresh:
+            log.warning(
+                "Ignoring `{param}`: missing threshold",
+                param=param,
+            )
+            continue
+
+        if not total:
+            total = len(params[param])
+        else:
+            assert_equal_length(params[param], np.arange(total))
+
+        (indices,) = np.where(params[param] > thresh)
+        invalid.update(indices)
+
+        log.debug(
+            "Filtering `{param}` > `{thresh}`: "
+            "{indices:,} out of {total:,} time slices.",
+            param=param,
+            thresh=thresh,
+            indices=len(indices),
+            total=total,
+        )
+
+    if not invalid:
+        return params
+
+    logger.debug(
+        "Filtering: {invalid:,} invalid out of {total:,} time slices, "
+        "valid slices are {percent:.1f}%.",
+        invalid=len(invalid),
+        total=total,
+        percent=100 * (total - len(invalid)) / total,
+    )
+
+    for param in params.values():
+        param[list(invalid)] = np.nan
+
+    return params
+
+
 def filter_dict(i: Dict, s: str) -> Dict:
     """
     Filter a dictionary by removing all keys that contain a given substring.
