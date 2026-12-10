@@ -6,7 +6,7 @@ Here follows a non-exhaustive list of projects, publications, and conference con
 ### Projects
 
 - C Rea, _et al._ (2026), _"CATALYST: Core Accelerated Trajectories with Augmented Learning bY Sim-to-experiment Transfer"_
-- R Nazikian, _et al._ (2025), _"FIRE Collaborative: Fusion Energy Data Ecosystem and Repository (FEDER)"_, [Project website](https://feder.nationaldataplatform.org/)
+- R Nazikian, _et al._ (2026), _"FIRE Collaborative: Fusion Energy Data Ecosystem and Repository (FEDER)"_, [Project website](https://feder.nationaldataplatform.org/)
 - C Rea, _et al._ (2023), _"Open and FAIR Fusion for Machine Learning Applications"_, [Project website](https://disruptions.mit.edu/projects/open-fair-fusion/)
 - C Rea, _et al._ (2022), _"SPARC Disruption Strategies Research Project Proposal"_, [Project website](https://disruptions.mit.edu/projects/sparc-rpp/)
 
