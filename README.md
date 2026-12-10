@@ -123,7 +123,7 @@ Other machines require MDSplus support, and possibly SQL database access for ful
 | DIII-D        | GA          | MDSplus | SQL      | :yellow_circle:  |
 | EAST          | ASIPP       | MDSplus | SQL      | :red_circle:     |
 | HBT-EP        | Columbia    | MDSplus | -        | :yellow_circle:  |
-| MAST          | UKAEA       | S3      | -        | :green_circle:   |
+| MAST          | UKAEA       | S3      | Parquet  | :green_circle:   |
 
 <!-- --8<-- [end:devices_sources] -->
 
