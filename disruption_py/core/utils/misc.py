@@ -335,7 +335,7 @@ def mask_over_threshold(
     if not invalid:
         return params
 
-    logger.debug(
+    log.debug(
         "Filtering: {invalid:,} invalid out of {total:,} time slices, "
         "valid slices are {percent:.1f}%.",
         invalid=len(invalid),
