@@ -146,7 +146,7 @@ export PATH=$PATH:$DISPY_DIR/repo/auto:$DISPY_DIR/poetry/bin:$DISPY_DIR/uv
 alias disruption-activate='source "$DISPY_DIR"/repo/auto/activate.sh'
 ```
 
-<!-- --8<-- [start:maintained] -->
+<!-- --8<-- [end:maintained] -->
 
 
 ## Private installation
