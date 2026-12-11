@@ -6,10 +6,11 @@ Module for retrieving and processing EFIT parameters for DIII-D.
 
 import numpy as np
 
+from disruption_py.config import config
 from disruption_py.core.physics_method.decorator import physics_method
 from disruption_py.core.physics_method.params import PhysicsMethodParams
 from disruption_py.core.utils.math import interp1
-from disruption_py.core.utils.misc import mask_negative
+from disruption_py.core.utils.misc import mask_negative, mask_over_threshold
 from disruption_py.machine.tokamak import Tokamak
 
 
@@ -22,15 +23,16 @@ class D3DEfitMethods:
     efit_cols = {
         "beta_n": r"\efit_a_eqdsk:betan",
         "beta_p": r"\efit_a_eqdsk:betap",
+        "chisq": r"\efit_a_eqdsk:chisq",
         "kappa": r"\efit_a_eqdsk:kappa",
         "li": r"\efit_a_eqdsk:li",
-        "upper_gap": r"\efit_a_eqdsk:gaptop",
         "lower_gap": r"\efit_a_eqdsk:gapbot",
         "q0": r"\efit_a_eqdsk:q0",
-        "qstar": r"\efit_a_eqdsk:qstar",
         "q95": r"\efit_a_eqdsk:q95",
+        "qstar": r"\efit_a_eqdsk:qstar",
+        "terror": r"\efit_a_eqdsk:error",
+        "upper_gap": r"\efit_a_eqdsk:gaptop",
         "wmhd": r"\efit_a_eqdsk:wmhd",
-        "chisq": r"\efit_a_eqdsk:chisq",
     }
 
     # Columns that are physically non-negative
@@ -49,10 +51,10 @@ class D3DEfitMethods:
     efit_derivs = {"dbetap_dt": "beta_p", "dli_dt": "li", "dwmhd_dt": "wmhd"}
     rt_efit_cols = {
         "beta_p_rt": r"\efit_a_eqdsk:betap",
+        "chisq_rt": r"\efit_a_eqdsk:chisq",
         "li_rt": r"\efit_a_eqdsk:li",
         "q95_rt": r"\efit_a_eqdsk:q95",
         "wmhd_rt": r"\efit_a_eqdsk:wmhd",
-        "chisq_rt": r"\efit_a_eqdsk:chisq",
     }
 
     @staticmethod
@@ -63,6 +65,11 @@ class D3DEfitMethods:
     def get_efit_parameters(params: PhysicsMethodParams):
         """
         Retrieve EFIT parameters and their time derivatives.
+
+        EFIT reconstructions should be not trusted without further checks.
+        Here we fully discard any EFIT-derived quantity if the reconstruction
+        convergence residual error, 'terror', is over a threshold of 0.01.
+        The EFIT chi squared value, 'chisq', is also worthy of an investigation.
 
         Parameters
         ----------
@@ -82,15 +89,13 @@ class D3DEfitMethods:
             params.get_data(r"\efit_a_eqdsk:atime", tree_name="_efit_tree") / 1.0e3
         )  # [ms] -> [s]
 
-        # EFIT reconstructions are sometimes invalid, particularly when very close
-        # to a disruption.  There are a number of EFIT parameters that can indicate
-        # invalid reconstructions, such as 'terror' and 'chisq'.  Here we use
-        # 'chisq' to determine which time slices should be excluded from our
-        # disruption warning database.
-        invalid_indices = np.where(efit_data["chisq"] > 50)
+        thresholds = (
+            config(params.tokamak).get("physics", {}).get("efit_thresholds", {})
+        )
+        efit_data = mask_over_threshold(
+            params=efit_data, thresholds=thresholds, log=params.logger
+        )
 
-        for param in efit_data:
-            efit_data[param][invalid_indices] = np.nan
         for param in D3DEfitMethods.efit_nonneg_cols:
             efit_data[param] = mask_negative(efit_data[param])
         for deriv_param, param in D3DEfitMethods.efit_derivs.items():
