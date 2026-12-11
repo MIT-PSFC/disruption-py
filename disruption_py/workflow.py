@@ -32,10 +32,16 @@ from disruption_py.inout.sql import ShotDatabase
 from disruption_py.inout.xr import ProcessXarrayConnection
 from disruption_py.machine.tokamak import Tokamak, resolve_tokamak_from_environment
 from disruption_py.settings import RetrievalSettings
-from disruption_py.settings.log_settings import LogSettings, resolve_log_settings
+from disruption_py.settings.log_settings import (
+    LogSettings,
+    LogSettingsType,
+    resolve_log_settings,
+)
+from disruption_py.settings.nickname_setting import NicknameSettingType
 from disruption_py.settings.output_setting import (
     OutputSetting,
     OutputSettingParams,
+    OutputSettingType,
     resolve_output_setting,
 )
 from disruption_py.settings.shotlist_setting import (
@@ -43,6 +49,7 @@ from disruption_py.settings.shotlist_setting import (
     ShotlistSettingType,
     shotlist_setting_runner,
 )
+from disruption_py.settings.time_setting import TimeSettingType
 
 
 def _execute_retrieval(args):
@@ -295,19 +302,56 @@ def _get_connection_instance(tokamak, connection_initializer):
 
 
 def run(
-    tokamak,
-    methods,
-    columns,
-    shots,
-    efit_tree,
-    time_base,
-    output,
-    processes,
-    log_level,
-    artifacts,
-):
+    tokamak: Tokamak | None,
+    methods: list[str] | None,
+    columns: list[str] | None,
+    shots: ShotlistSettingType | None,
+    efit_tree: NicknameSettingType,
+    time_base: TimeSettingType,
+    output: OutputSettingType,
+    processes: int,
+    log_level: LogSettingsType,
+    artifacts: bool,
+) -> Any | Tuple[Any, Dict]:
     """
-    simple workflow.
+    Retrieve shot data using a simplified and flattened interface to `get_shots_data`.
+
+    Parameters
+    ----------
+    tokamak : Tokamak | None
+        Device to retrieve data for. If None or empty, infer it from the
+        configuration or environment.
+    methods : list[str] | None
+        Names of physics methods to run. None or an empty list adds no method
+        selection; if neither methods nor columns are specified, run all methods.
+    columns : list[str] | None
+        Names of columns to retrieve. A non-empty list selects the methods that
+        produce those columns and limits the returned data to those columns.
+    shots : ShotlistSettingType | None
+        Shot selection. If None or empty, use the first configured test shot list
+        for the tokamak.
+    efit_tree : NicknameSettingType
+        EFIT tree name, nickname, or setting used to select the tree for each shot.
+    time_base : TimeSettingType
+        Timebase to which the retrieved data is interpolated.
+    output : OutputSettingType
+        Output format, destination path, or output setting. A list requests
+        multiple outputs.
+    processes : int
+        Maximum number of worker processes to use.
+    log_level : LogSettingsType | dict[str, Any] | None
+        Console log level or full logging settings. None uses the configured
+        logging defaults.
+    artifacts : bool
+        Whether to include paths to the workflow artifacts in the return value.
+
+    Returns
+    -------
+    results
+        Results in the requested output format. If `artifacts` is True, return
+        `(results, artifacts)` with a dictionary containing the `config`,
+        `folder`, `log`, and `output` paths. Return None if there are no shots or
+        no worker processes to run.
     """
 
     if not tokamak:

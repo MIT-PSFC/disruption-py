@@ -23,7 +23,7 @@ from disruption_py.inout.sql import ShotDatabase
 from disruption_py.machine.tokamak import Tokamak
 
 NicknameSettingType = Union[
-    "NicknameSettingType", str, Dict[Tokamak, "NicknameSettingType"]
+    "NicknameSetting", str, Dict[Tokamak, "NicknameSettingType"]
 ]
 
 

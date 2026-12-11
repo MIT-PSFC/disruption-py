@@ -14,7 +14,7 @@ class Tokamak(Enum):
     """
     For documentation of supported tokamaks:
     # --8<-- [start:allowed_tokamak_types_snippet]
-    Currently supported tokamak type strings are: `"cmod", "d3d"`
+    Currently supported tokamak type strings are: `"cmod", "d3d", "east", "hbtep", "mast"`.
     # --8<-- [end:allowed_tokamak_types_snippet]
     """
 
