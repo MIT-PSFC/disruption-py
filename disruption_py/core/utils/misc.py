@@ -17,6 +17,8 @@ from typing import Dict, List, Tuple, Type
 import numpy as np
 from loguru import logger
 
+from disruption_py.core.physics_method.errors import MismatchCalculationError
+
 
 def without_duplicates(lst: List):
     """
@@ -209,6 +211,68 @@ def to_tuple(
     return {k: (dim, v) for k, v in data.items()}
 
 
+def assert_equal_length(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """
+    Assert that two arrays have the same length, raising an error if they do not.
+
+    Parameters
+    ----------
+    a : np.ndarray
+        The first array to check.
+    b : np.ndarray
+        The second array to check.
+
+    Returns
+    -------
+    np.ndarray
+        The signal, unchanged.
+
+    Raises
+    ------
+    MismatchCalculationError
+        If the lengths of the two arrays do not match.
+    """
+    if a.shape[-1] != len(b):
+        raise MismatchCalculationError(
+            f"a has length {a.shape[-1]} but b has length {len(b)}"
+        )
+    return a
+
+
+def mask_negative(values: np.ndarray, mask_zero: bool = False) -> np.ndarray:
+    """
+    Return a copy of `values` with negative entries replaced by NaN.
+
+    Use for quantities that are physically non-negative, so that unphysical
+    values from bad diagnostics or reconstructions are not reported as data.
+    The input dtype must support `np.nan`; integer-valued arrays must be
+    converted to a floating-point dtype before calling this function.
+
+    Parameters
+    ----------
+    values : array_like
+        Values to check. The input dtype must support `np.nan`. The input is
+        not modified.
+    mask_zero : bool, optional
+        If True, replace zero entries with NaN in addition to negative entries.
+        Defaults to False.
+
+    Returns
+    -------
+    masked_values : np.ndarray
+        An array with the same shape and dtype as `values`, where every
+        negative entry is replaced by NaN. Zero entries are also replaced when
+        `mask_zero` is True; existing NaN entries are unchanged.
+
+    References
+    ----------
+    Pull requests : [#621](https://github.com/MIT-PSFC/disruption-py/pull/621)
+    """
+    masked_values = np.array(values)
+    masked_values[masked_values < 0 if not mask_zero else masked_values <= 0] = np.nan
+    return masked_values
+
+
 def filter_dict(i: Dict, s: str) -> Dict:
     """
     Filter a dictionary by removing all keys that contain a given substring.
@@ -234,3 +298,27 @@ def filter_dict(i: Dict, s: str) -> Dict:
         else:
             o[k] = v
     return o
+
+
+def get_rss() -> Tuple[float, float]:
+    """
+    Get the current and peak RSS used by the process in MB.
+
+    Returns
+    -------
+    float, float
+        Current and peak RSS in MB, or (0., 0.) if not available.
+    """
+
+    rss = hwm = 0.0
+    if not os.path.exists("/proc/self/status"):
+        return rss, hwm
+    with open("/proc/self/status", "r", encoding="utf8") as f:
+        for line in f:
+            if line.startswith("VmHWM:"):
+                hwm = float(line.split()[1]) / 1024
+            elif line.startswith("VmRSS:"):
+                rss = float(line.split()[1]) / 1024
+            if rss and hwm:
+                break
+    return rss, hwm
