@@ -6,15 +6,15 @@ While you can define your own, existing built-in physics methods are defined ins
 
 For more information on available methods please see the built-in method documentation pages:
 
-- [Generic Physics Methods](generic_method_reference.md)
-- [C-Mod Physics Methods](cmod_method_reference.md)
-- [DIII-D Physics Methods](d3d_method_reference.md)
-- [EAST Physics Methods](east_method_reference.md)
-- [HBT-EP Physics Methods](hbtep_method_reference.md)
-- [MAST Physics Methods](mast_method_reference.md)
+- [Generic Physics Methods](generic.md)
+- [C-Mod Physics Methods](cmod.md)
+- [DIII-D Physics Methods](d3d.md)
+- [EAST Physics Methods](east.md)
+- [HBT-EP Physics Methods](hbtep.md)
+- [MAST Physics Methods](mast.md)
 
 ## Custom Physics Methods { .doc .doc-heading }
-Users of DisruptionPy can create their own custom physics methods by adding the [`@physics_method`][disruption_py.core.physics_method.decorator.physics_method] decorator to a method. These custom physics methods can then be passed as the `custom_physics_methods` parameter in [`RetrievalSettings`][disruption_py.settings.retrieval_settings] and their results will be included alongside those returned by the built-in methods. See [Physics Method Decorators](decorator_reference.md) for more details on decorators.
+Users of DisruptionPy can create their own custom physics methods by adding the [`@physics_method`][disruption_py.core.physics_method.decorator.physics_method] decorator to a method. These custom physics methods can then be passed as the `custom_physics_methods` parameter in [`RetrievalSettings`][disruption_py.settings.retrieval_settings] and their results will be included alongside those returned by the built-in methods. See [Physics Method Decorators](decorators.md) for more details on decorators.
 
 ### Physics methods structure
 
@@ -39,9 +39,9 @@ def ***_method(params: PhysicsMethodParams) -> dict:
 	...
 ```
 
-2. To retrieve data from MDSplus use the `params` ([`PhysicsMethodParams`][disruption_py.core.physics_method.params.PhysicsMethodParams]) object. It contains many useful attributes, among which are the following:
+2. To retrieve data use the `params` ([`PhysicsMethodParams`][disruption_py.core.physics_method.params.PhysicsMethodParams]) object. It contains many useful attributes, among which are the following:
     - `params.shot_id`: the shot id of the shot for which data is being retrieved.
-	- `params.mds_conn`: a wrapper around the MDSplus connection for the process, that makes it easier to get data for a shot. See [`MDSConnection`][disruption_py.inout.mds.MDSConnection] for details.
+	- `params.data_conn`: the data connection for the shot, used to retrieve data. See [`DataConnection`][disruption_py.inout.base.DataConnection] for details.
     - `params.times`: the timebase of the shot for which data is being retrieved as a NumPy array of times.
 ??? example "Shot Data Request Examples"
 
@@ -73,7 +73,12 @@ For a physics method to be run after calling [`get_shots_data`][disruption_py.wo
 	- If neither `run_methods` nor `run_columns` is specified, all built-in methods will be run
 
 
-Once all designated methods have been collected, DisruptionPy optimizes their execution order to minimize resource usage by using the information supplied in the `physics_method` decorator. Once reordering is complete, the methods are run.
+The information supplied in the `physics_method` decorator reduces resource usage in two ways:
+
+- The `tokamak` and `columns` parameters determine which methods are run, so methods for other tokamaks or that produce no requested columns are skipped.
+- When `cache` is `True` (the default), a method's result is stored for the shot and timebase, so calls to the same method from other methods reuse the stored result instead of recomputing it.
+
+Once all designated methods have been collected, they are run.
 
 
 ::: disruption_py.core.physics_method.params

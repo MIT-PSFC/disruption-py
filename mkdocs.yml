@@ -26,44 +26,60 @@ extra_css:
   - stylesheets/disruptions.css
   - https://unpkg.com/katex@0/dist/katex.min.css
 nav:
-  - Overview:
-      - Background: index.md
-      - Installation: INSTALL.md
-      - References: REFERENCES.md
-  - Usage:
+  - Home:
+      - index.md
+  - Devices:
+      - devices/index.md
+      - C-Mod: devices/cmod.md
+      - DIII-D: devices/d3d.md
+      - EAST: devices/east.md
+      - HBT-EP: devices/hbtep.md
+      - MAST: devices/mast.md
+  - Setup:
+      - setup/index.md
+      - Data access: setup/data-access.md
+      - Installation: setup/installation.md
+      - Configuration: setup/configuration.md
+  - API:
+      - api/index.md
       - Entry points:
-          - Workflow: usage/workflow_reference.md
+          - Entry points: api/entry-points.md
+      - Data access:
+          - Data Connection: api/data-access/data-connection.md
+          - MDSplus Connection: api/data-access/mds-connection.md
+          - SQL Database: api/data-access/sql-database.md
+          - Xarray Connection: api/data-access/xarray-connection.md
       - Settings:
-          - Settings Classes:
-              - Log Settings: usage/settings/log_settings.md
-              - Nickname Setting: usage/settings/nickname_setting.md
-              - Output Setting: usage/settings/output_setting.md
-              - Retrieval Settings: usage/settings/retrieval_settings.md
-              - Shotlist Setting: usage/settings/shotlist_setting.md
-              - Time Setting: usage/settings/time_setting.md
-      - Calculated Parameters:
-          - Overview: usage/physics_methods/physics_method_reference.md
-          - Physics Methods:
-              - Generic Physics Methods: "usage/physics_methods/\
-                generic_method_reference.md"
-              - C-Mod Physics Methods: "usage/physics_methods/\
-                cmod_method_reference.md"
-              - DIII-D Physics Methods: "usage/physics_methods/\
-                d3d_method_reference.md"
-              - EAST Physics Methods: "usage/physics_methods/\
-                east_method_reference.md"
-              - HBT-EP Physics Methods: "usage/physics_methods/\
-                hbtep_method_reference.md"
-              - MAST Physics Methods: "usage/physics_methods/\
-                mast_method_reference.md"
-          - Physics Method Decorators: "usage/physics_methods/\
-            decorator_reference.md"
-          - Parameter Reference: "usage/physics_methods/\
-            disruption_parameters_reference.md"
-      - Data I/O:
-          - SQL Database: usage/sql_database.md
-          - MDSplus Connection: usage/mds_connection_reference.md
-  - GitHub: https://github.com/MIT-PSFC/disruption-py
+          - Log Settings: api/settings/log-settings.md
+          - Nickname Setting: api/settings/nickname-setting.md
+          - Output Setting: api/settings/output-setting.md
+          - Retrieval Settings: api/settings/retrieval-settings.md
+          - Shotlist Setting: api/settings/shotlist-setting.md
+          - Time Setting: api/settings/time-setting.md
+      - Physics Methods:
+          - Overview: api/physics-methods/overview.md
+          - Decorators: api/physics-methods/decorators.md
+          - Generic: api/physics-methods/generic.md
+          - C-Mod: api/physics-methods/cmod.md
+          - DIII-D: api/physics-methods/d3d.md
+          - EAST: api/physics-methods/east.md
+          - HBT-EP: api/physics-methods/hbtep.md
+          - MAST: api/physics-methods/mast.md
+  - References:
+      - References: references.md
+      - Citation: citation.md
+      - Links:
+          - GitHub: https://github.com/MIT-PSFC/disruption-py
+          - Issues: https://github.com/MIT-PSFC/disruption-py/issues
+          - Releases: https://github.com/MIT-PSFC/disruption-py/releases
+          - PyPI: https://pypi.org/project/disruption-py/
+          - Zenodo: https://doi.org/10.5281/zenodo.13935223
+          - Website: https://disruptions.mit.edu/
+hooks:
+  - scripts/mkdocs_hooks.py
+validation:
+  links:
+    absolute_links: relative_to_docs
 markdown_extensions:
   - attr_list
   - admonition
