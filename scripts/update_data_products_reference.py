@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MACHINE_DIR = ROOT / "disruption_py" / "machine"
-DOCS_DIR = ROOT / "docs" / "devices"
+OUTPUT_DIR = ROOT / "docs" / "devices" / "data_products"
 
 # Optional display names per machine directory (default: dir name)
 NAMES = {
@@ -155,7 +155,7 @@ def main():
                 name = machine_dir.name
                 print(f"Note: '{machine_dir.name}' not in NAMES, using '{name}'")
             title = f"{name} Data Products"
-            output_file = DOCS_DIR / f"{machine_dir.name}_data_products.md"
+            output_file = OUTPUT_DIR / f"{machine_dir.name}_data_products.md"
             output_file.write_text(
                 make_section(title, attributes), encoding="utf-8", newline="\n"
             )
