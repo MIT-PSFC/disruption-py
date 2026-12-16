@@ -1700,6 +1700,7 @@ class CmodPhysicsMethods:
         rising_tail_factor = 1.2
         max_te_over_te0 = 2.0
         cmod_maj_rad = 0.68  # [m]
+        hmode_density_profile = False
 
         # PLOTTING CODE TO REMOVE
         local_data_dir = '/home/henrycw/projects/disruption-py/scripts/local_data/'
@@ -1743,7 +1744,12 @@ class CmodPhysicsMethods:
         # For moderately peaked profiles, n(r) = n0(1 - nu*(r/a)^2), the line integrated
         # density is approximately equal to n(r=a/sqrt(3)), so calculate critical density
         # for cutoff (n > n_crit) at r = a/sqrt(3)
-        btor_midrad = btor * cmod_maj_rad / (cmod_maj_rad + aminor / np.sqrt(3))
+        # For H-mode: check edge density
+        if hmode_density_profile:
+            rad_loc_to_check = cmod_maj_rad + aminor
+        else:
+            rad_loc_to_check = cmod_maj_rad + aminor / np.sqrt(3)
+        btor_midrad = btor * cmod_maj_rad / rad_loc_to_check
         n_crit = 2 * btor_midrad**2 * scipy.constants.epsilon_0 / scipy.constants.m_e
 
         # Time slices with low Btor are unreliable because gratings are often not
@@ -1754,7 +1760,7 @@ class CmodPhysicsMethods:
         (okay_time_indices,) = np.where(
             (np.abs(btor) > min_btor)
             & (lh_power < max_lh_power)
-            & (n_e < n_crit)
+            # & (n_e < n_crit)
             & (te_time > ece_radii_time[0])
         )
 

@@ -5,6 +5,7 @@ import os
 
 import matplotlib.pyplot as plt
 import matplotlib.colors as colors
+from matplotlib.ticker import MultipleLocator
 import numpy as np
 import pandas as pd
 
@@ -73,7 +74,7 @@ def read_dpy(shot_list, local_data_dir, efit_name, bypass=False, save_data=True,
 def manually_check_profiles():
 	
 	shot_list = [1120808010]
-	time_slices = [0.7, 0.8, 0.85, 0.89, 0.906]
+	time_slices = [0.8, 0.85, 0.89, 0.925, 1.58]
 	#time_slices = [1.62, 1.64, 1.66]
 	#time_slices = [0.26, 0.28, 0.3]
 	local_data_dir = '/home/henrycw/projects/disruption-py/scripts/local_data/'
@@ -90,19 +91,25 @@ def manually_check_profiles():
 	print(te_prof)
 
 	fig, axs = plt.subplots(5, 2, sharex='col', figsize=(14,6))
-	axs[0][0].plot(df['time'], df['te_width_ece'], marker='.', ms=3)
+	cutoff_mask = df['n_e'] > df['n_crit'] 
+	point_colors = np.where(cutoff_mask, "grey", "b")
+	axs[0, 0].scatter(df["time"], df["te_width_ece"], c=point_colors, s=3)
+	axs[1, 0].scatter(df["time"], df["te_core_vs_avg_ece"], c=point_colors, s=2)
+	axs[2, 0].scatter(df["time"], df["te_edge_vs_avg_ece"], c=point_colors, s=2)
+	axs[3, 0].scatter(df["time"], df["te0"], c=point_colors, s=3)
+	axs[4][0].plot(df['time'], df['n_e']/1e20, marker='.', ms=2, c='b')
+	axs[4][0].plot(df['time'], df['n_crit']/1e20, c='tab:orange')
 	axs[0][0].set_ylabel("Te width [m]")
-	axs[1][0].plot(df['time'], df['te_core_vs_avg_ece'], marker='.', ms=2)
 	axs[1][0].set_ylabel("Core PF")
-	axs[2][0].plot(df['time'], df['te_edge_vs_avg_ece'], marker='.', ms=2)
 	axs[2][0].set_ylabel("Edge PF")
-	axs[3][0].plot(df['time'], df['te0'], marker='.', ms=3)
 	axs[3][0].set_ylabel("Te0 [keV]")
 	axs[3][0].set_xlim(0., np.max(df['time']+0.05))
-	axs[4][0].plot(df['time'], df['n_e']/1e20, marker='.', ms=2)
-	axs[4][0].plot(df['time'], df['n_crit']/1e20, c='tab:orange')
 	axs[4][0].set_ylabel('n_e')
 	axs[-1][0].set_xlabel("Time [s]")
+	axs[-1, 0].xaxis.set_major_locator(MultipleLocator(0.1))
+	axs[-1, 0].xaxis.set_minor_locator(MultipleLocator(0.025))
+	for ax in axs[:, 0]:
+		ax.grid(True, axis="x", which="major")
 
 	# axs[4][0].plot(df['time'], df['te_width_err'])
 	for i, t in enumerate(time_slices):
@@ -122,13 +129,14 @@ def manually_check_profiles():
 			axs[i][1].set_ylabel("Te [keV]")
 			axs[i][1].set_title(f"t = {t:.3} s")
 			axs[i][1].set_ylim(0, np.max(te_prof['te'].to_numpy())+0.5)
-
+			axs[i][1].grid()
 			axs[0][0].plot(df[df['time'].round(4)==t]['time'], df[df['time'].round(4)==t]['te_width_ece'], marker='.', c='r')
 	axs[0][1].legend()
 	axs[-1][1].set_xlabel("R [m]")
 	plt.suptitle(f"Te Profile Params from ECE\n C-Mod Shot {shot_list[0]}")
 	plt.tight_layout()
-	plt.savefig("te_profile_params_ece.png", dpi=150)
+	fn_fig = f"/home/henrycw/projects/te_profile_params_ece/te_profile_params_ece_lmode_ncrit_check_{shot_list[0]}.png"
+	plt.savefig(fn_fig, dpi=150)
 
 def test_batch_run():
 	fn_shot_list = "/home/henrycw/projects/ufo-characterization/shotlists/cmod_shots_2012_to_2016.txt"
