@@ -178,7 +178,7 @@ def main():
 
     Notes
     -----
-    Section titles have the form ``"<name> Disruption Parameter Descriptions"``,
+    Section titles have the form ``"<name> Data Products"``,
     where ``<name>`` comes from `NAMES`. A machine directory missing from
     `NAMES` falls back to its directory name and a note is printed. Machines
     without a ``config.toml`` or without ``physics.attributes`` are skipped.
@@ -200,7 +200,7 @@ def main():
             if name is None:
                 name = machine_dir.name
                 print(f"Note: '{machine_dir.name}' not in NAMES, using '{name}'")
-            title = f"{name} Disruption Parameter Descriptions"
+            title = f"{name} Data Products"
             sections[title] = make_section(title, attributes)
             print(f"{machine_dir.name}: {len(attributes)} parameters")
 
