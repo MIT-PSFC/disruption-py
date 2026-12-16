@@ -79,41 +79,42 @@ def make_section(title: str, attributes: dict) -> str:
         Mapping of parameter name to its metadata, as found under
         ``physics.attributes`` in a machine ``config.toml``. Each value is a
         mapping that may contain the keys ``description``, ``units``,
-        ``validity``, ``latex`` and ``source``; ``validity`` is a ``[min, max]``
-        list of numbers.
+        ``validity``, ``latex``, ``source`` and ``origin``; ``validity`` is a
+        ``[min, max]`` list of numbers and ``origin`` is a list of strings.
 
     Returns
     -------
     str
         Markdown for the heading followed by a table with the columns Parameter,
-        LaTeX, Description, Units, Validity Range and Source, terminated by a
-        newline.
+        LaTeX, Description, Units, Validity Range, and Origin,
+        terminated by a newline.
 
     Notes
     -----
     Rows are sorted by parameter name. A missing ``description``, ``units``,
-    ``validity``, ``LaTeX`` or ``Source`` is shown as ``-``. Pipe characters in
-    the text fields are escaped with a backslash so that they do not split the
-    table cell. Validity bounds
-    are formatted with `format_num`.
+    ``validity``, ``LaTeX``, ``Source`` or ``Origin`` is shown as ``-``. Origin
+    lists are rendered as comma-separated strings. Pipe characters in text
+    fields are escaped with a backslash so that they do not split the table
+    cell. Validity bounds are formatted with `format_num`.
     """
     lines = [
         f"## {title}",
         "",
-        "| Parameter | LaTeX | Description | Units | Validity Range | Source |",
+        "| Parameter | LaTeX | Description | Units | Validity Range | Origin |",
         "|---|---|---|---|---|---|",
     ]
     for name, attr in sorted(attributes.items()):
         desc = attr.get("description", "-").replace("|", "\\|")
         latex = attr.get("latex", "-").replace("|", "\\|")
-        source = attr.get("source", "-").replace("|", "\\|")
+        origin_list = attr.get("origin")
+        origin = ", ".join(origin_list).replace("|", "\\|") if origin_list else "-"
         units = attr.get("units", "-")
         validity_list = attr.get("validity")
         validity = (
             f"[{', '.join(map(format_num, validity_list))}]" if validity_list else "-"
         )
         lines.append(
-            rf"| {name} | ${latex}$ | {desc} | {units} | {validity} | {source} |"
+            rf"| {name} | ${latex}$ | {desc} | {units} | {validity} | {origin} |"
         )
     return "\n".join(lines) + "\n"
 
