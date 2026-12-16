@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MACHINE_DIR = ROOT / "disruption_py" / "machine"
-OUTPUT_DIR = ROOT / "docs" / "devices" / "data_products"
+OUTPUT_DIR = ROOT / "docs" / "devices" / "data-products"
 
 # Optional display names per machine directory (default: dir name)
 NAMES = {
@@ -120,7 +120,7 @@ def main():
     Every subdirectory of ``disruption_py/machine`` that has a ``config.toml``
     is read. For each top-level table in the file that defines
     ``physics.attributes``, a data-products table is generated and written to
-    ``docs/devices/<machine>_data_products.md``.
+    ``docs/devices/<machine>-data-products.md``.
 
     Returns
     -------
@@ -155,7 +155,7 @@ def main():
                 name = machine_dir.name
                 print(f"Note: '{machine_dir.name}' not in NAMES, using '{name}'")
             title = f"{name} Data Products"
-            output_file = OUTPUT_DIR / f"{machine_dir.name}_data_products.md"
+            output_file = OUTPUT_DIR / f"{machine_dir.name}-data-products.md"
             output_file.write_text(
                 make_section(title, attributes), encoding="utf-8", newline="\n"
             )
