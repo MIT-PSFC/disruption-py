@@ -159,9 +159,7 @@ def main():
             output_file.write_text(
                 make_section(title, attributes), encoding="utf-8", newline="\n"
             )
-            print(
-                f"{machine_dir.name}: {len(attributes)} parameters -> {output_file}"
-            )
+            print(f"{machine_dir.name}: {len(attributes)} parameters -> {output_file}")
 
 
 if __name__ == "__main__":
