@@ -1569,8 +1569,10 @@ class CmodPhysicsMethods:
             params.times, ts_time, ts_te, ts_ne, ts_z, efit_time, bminor, z0
         )
 
+    # PLOTTING CODE TO REMOVE: params as first argument
     @staticmethod
     def _get_te_profile_params_ece(
+        params,
         times,
         te,
         te_time,
@@ -1683,6 +1685,10 @@ class CmodPhysicsMethods:
 
         Last Major Update: Henry Wietfeldt (08/12/25), (PR: #466)
         """
+        # PLOTTING CODE TO REMOVE
+        import pandas as pd 
+        from disruption_py.core.utils.math import gauss
+
         # Constants
         core_bound_factor = 0.2
         edge_bound_factor = 0.8
@@ -1694,6 +1700,11 @@ class CmodPhysicsMethods:
         rising_tail_factor = 1.2
         max_te_over_te0 = 2.0
         cmod_maj_rad = 0.68  # [m]
+
+        # PLOTTING CODE TO REMOVE
+        local_data_dir = '/home/henrycw/projects/disruption-py/scripts/local_data/'
+        time_slices = np.genfromtxt(f"{local_data_dir}time_slices.txt", dtype=float)
+        dfs_to_plot = []
 
         # Interpolate data onto Te timebase. The shape of the plasma (r0 and a)
         # radial positions of ECE channels (determined by Btor) should be approx. constant
@@ -1747,6 +1758,11 @@ class CmodPhysicsMethods:
             & (te_time > ece_radii_time[0])
         )
 
+        # PLOTTING CODE TO REMOVE
+        idx_time_slices = []
+        for t in time_slices:
+            idx_time_slices.append(np.argmin(np.abs(te_time - t)))
+
         # Main loop for calculations
         te_core_vs_avg = np.full(len(te_time), np.nan)
         te_edge_vs_avg = np.full(len(te_time), np.nan)
@@ -1794,11 +1810,30 @@ class CmodPhysicsMethods:
                 guess = [y.max(), (r.max() - r.min()) / 3]
                 try:
                     pmu = r0[i]
-                    _, psigma = gaussian_fit_with_fixed_mean(pmu, r, y, guess)
+                    # PLOTTING CODE TO REMOVE: pa -> _
+                    pa, psigma = gaussian_fit_with_fixed_mean(pmu, r, y, guess)
                 except RuntimeError as exc:
                     if str(exc).startswith("Optimal parameters not found"):
                         continue
                     raise exc
+                # PLOTTING CODE TO REMOVE
+                if i in idx_time_slices:
+                    params.logger.debug(guess)
+                    dfs_to_plot.append(pd.DataFrame(
+                                    {
+                                    'time': te_time[i].round(3),
+                                    'r': r,
+                                    'te': y,
+                                    'te_fit': gauss(r, pa, pmu, psigma),
+                                    'te_fit_pa': pa,
+                                    'te_fit_pmu': pmu,
+                                    'te_fit_psigma': psigma,
+                                    'te_guess': gauss(r, guess[0], pmu, guess[1]),
+                                    'r0': r0[i],
+                                    'a': aminor[i]
+                                    }
+                                    ))
+
 
                 # rescale from sigma to HWHM
                 # https://en.wikipedia.org/wiki/Full_width_at_half_maximum
@@ -1934,6 +1969,7 @@ class CmodPhysicsMethods:
         densities = CmodPhysicsMethods.get_densities(params)
         n_e = densities["n_e"]
         return CmodPhysicsMethods._get_te_profile_params_ece(
+            params,
             params.times,
             gpc2_te_data,
             gpc2_te_time,
