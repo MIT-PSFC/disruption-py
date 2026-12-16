@@ -1,19 +1,13 @@
 #!/usr/bin/env python3
 
-"""
-Regenerate the per-machine tables in the disruption parameters reference doc
-from the `physics.attributes` section of each machine's `config.toml`.
-
-Existing sections are replaced and new ones added, with all sections
-sorted alphabetically by title. Content before the first section is left untouched.
-"""
+"""Generate per-machine data-product tables from machine ``config.toml`` files."""
 
 import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MACHINE_DIR = ROOT / "disruption_py" / "machine"
-DOC = ROOT / "docs" / "usage" / "physics_methods" / "disruption_parameters_reference.md"
+DOCS_DIR = ROOT / "docs" / "devices"
 
 # Optional display names per machine directory (default: dir name)
 NAMES = {
@@ -119,51 +113,14 @@ def make_section(title: str, attributes: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def split_sections(text: str) -> tuple[str, dict[str, str]]:
-    """
-    Split a markdown document into a header and its level-2 sections.
-
-    Parameters
-    ----------
-    text : str
-        Full markdown text of the document.
-
-    Returns
-    -------
-    header : str
-        Everything before the first level-2 heading, unchanged.
-    sections : dict of str to str
-        Mapping of section title to the section text, including its heading line
-        and trailing blank lines. Keys are in document order.
-
-    Notes
-    -----
-    Only lines starting with ``"## "`` begin a new section, so deeper headings
-    such as ``###`` stay inside the section that contains them. If a title
-    appears more than once, only the text of its last occurrence is kept.
-    """
-    header, sections, title = [], {}, None
-    for line in text.splitlines(keepends=True):
-        if line.startswith("## "):
-            title = line[3:].strip()
-            sections[title] = ""
-        if title is None:
-            header.append(line)
-        else:
-            sections[title] += line
-    return "".join(header), sections
-
-
 def main():
     """
-    Update the parameters reference doc from the machine ``config.toml`` files.
+    Generate one data-products document per machine from ``config.toml`` files.
 
     Every subdirectory of ``disruption_py/machine`` that has a ``config.toml``
     is read. For each top-level table in the file that defines
-    ``physics.attributes``, a section is generated and written into the doc,
-    replacing the existing section with the same title or adding a new one. All
-    sections are then sorted alphabetically by title, ignoring case, and the
-    file is rewritten with the header preserved.
+    ``physics.attributes``, a data-products table is generated and written to
+    ``docs/devices/<machine>_data_products.md``.
 
     Returns
     -------
@@ -172,20 +129,17 @@ def main():
     Raises
     ------
     FileNotFoundError
-        If the reference doc does not exist.
+        If the devices documentation directory does not exist.
     tomllib.TOMLDecodeError
         If a ``config.toml`` is not valid TOML.
 
     Notes
     -----
-    Section titles have the form ``"<name> Data Products"``,
-    where ``<name>`` comes from `NAMES`. A machine directory missing from
-    `NAMES` falls back to its directory name and a note is printed. Machines
-    without a ``config.toml`` or without ``physics.attributes`` are skipped.
-    Sections for machines that no longer exist are not removed from the doc.
+    Section titles have the form ``"<name> Data Products"``, where ``<name>``
+    comes from `NAMES`. A machine directory missing from `NAMES` falls back to
+    its directory name and a note is printed. Machines without a ``config.toml``
+    or without ``physics.attributes`` are skipped.
     """
-    header, sections = split_sections(DOC.read_text(encoding="utf-8"))
-
     for machine_dir in sorted(MACHINE_DIR.iterdir()):
         config_file = machine_dir / "config.toml"
         if not config_file.is_file():
@@ -201,13 +155,13 @@ def main():
                 name = machine_dir.name
                 print(f"Note: '{machine_dir.name}' not in NAMES, using '{name}'")
             title = f"{name} Data Products"
-            sections[title] = make_section(title, attributes)
-            print(f"{machine_dir.name}: {len(attributes)} parameters")
-
-    # Case insensitive sorting
-    ordered = sorted(sections.items(), key=lambda item: item[0].lower())
-    body = "\n".join(text.strip("\n") + "\n" for _, text in ordered)
-    DOC.write_text(header + body, encoding="utf-8", newline="\n")
+            output_file = DOCS_DIR / f"{machine_dir.name}_data_products.md"
+            output_file.write_text(
+                make_section(title, attributes), encoding="utf-8", newline="\n"
+            )
+            print(
+                f"{machine_dir.name}: {len(attributes)} parameters -> {output_file}"
+            )
 
 
 if __name__ == "__main__":
