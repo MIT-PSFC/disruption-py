@@ -60,7 +60,7 @@ def read_dpy(shot_list, local_data_dir, efit_name, bypass=False, save_data=True,
 	data = get_shots_data(
 	    shotlist_setting=shot_list,
 	    retrieval_settings=retrieval_settings,
-	    log_settings=LogSettings(console_level="DEBUG"),
+	    log_settings=LogSettings(console_level="INFO"),
 	    output_setting="dataframe",
 	 	num_processes = 20,
 	)
@@ -73,8 +73,8 @@ def read_dpy(shot_list, local_data_dir, efit_name, bypass=False, save_data=True,
 
 def manually_check_profiles():
 	
-	shot_list = [1120808010]
-	time_slices = [0.8, 0.85, 0.89, 0.925, 1.58]
+	shot_list = [1160930034]
+	time_slices = [1.0, 1.04, 1.06, 1.17, 1.4]
 	#time_slices = [1.62, 1.64, 1.66]
 	#time_slices = [0.26, 0.28, 0.3]
 	local_data_dir = '/home/henrycw/projects/disruption-py/scripts/local_data/'
@@ -135,19 +135,19 @@ def manually_check_profiles():
 	axs[-1][1].set_xlabel("R [m]")
 	plt.suptitle(f"Te Profile Params from ECE\n C-Mod Shot {shot_list[0]}")
 	plt.tight_layout()
-	fn_fig = f"/home/henrycw/projects/te_profile_params_ece/te_profile_params_ece_lmode_ncrit_check_{shot_list[0]}.png"
+	fn_fig = f"te_profile_params_ece_hmode_ncrit_check_{shot_list[0]}.png"
 	plt.savefig(fn_fig, dpi=150)
 
 def test_batch_run():
-	fn_shot_list = "/home/henrycw/projects/ufo-characterization/shotlists/cmod_shots_2012_to_2016.txt"
+	fn_shot_list = "/home/henrycw/projects/te_profile_params_ece/cmod_shots.txt"
 	shot_list = np.genfromtxt(fn_shot_list, dtype=int)
 	# print(shot_list)
-	# rng = np.random.default_rng()
-	# rng.shuffle(shot_list)
-	# shot_list = shot_list[:200]
-	local_data_dir = '/home/henrycw/projects/disruption-py/drafts/local_data/'
+	rng = np.random.default_rng(seed=1)
+	rng.shuffle(shot_list)
+	shot_list = shot_list[:2000]
+	local_data_dir = '/home/henrycw/projects/te_profile_params_ece/local_data/'
 	efit_name = 'efit21'
-	only_columns = ['te_width_ece', 'te_core_vs_avg_ece', 'te_edge_vs_avg_ece', 'te_width', 'kappa']
+	only_columns = ['te_width_ece', 'te_core_vs_avg_ece', 'te_edge_vs_avg_ece', 'te_width', 'n_crit', 'n_e', 'kappa']
 
 	df = read_dpy(shot_list=shot_list, local_data_dir=local_data_dir, efit_name=efit_name,
 				bypass=False, only_columns=only_columns)
@@ -179,7 +179,7 @@ def test_batch_run():
 
 if __name__=="__main__":
 	print("Starting Test")
-	manually_check_profiles()
+	test_batch_run()
 
 	
 	

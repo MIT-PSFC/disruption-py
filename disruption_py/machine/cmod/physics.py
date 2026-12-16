@@ -1703,9 +1703,9 @@ class CmodPhysicsMethods:
         hmode_density_profile = False
 
         # PLOTTING CODE TO REMOVE
-        local_data_dir = '/home/henrycw/projects/disruption-py/scripts/local_data/'
-        time_slices = np.genfromtxt(f"{local_data_dir}time_slices.txt", dtype=float)
-        dfs_to_plot = []
+        # local_data_dir = '/home/henrycw/projects/disruption-py/scripts/local_data/'
+        # time_slices = np.genfromtxt(f"{local_data_dir}time_slices.txt", dtype=float)
+        # dfs_to_plot = []
 
         # Interpolate data onto Te timebase. The shape of the plasma (r0 and a)
         # radial positions of ECE channels (determined by Btor) should be approx. constant
@@ -1760,14 +1760,14 @@ class CmodPhysicsMethods:
         (okay_time_indices,) = np.where(
             (np.abs(btor) > min_btor)
             & (lh_power < max_lh_power)
-            # & (n_e < n_crit)
+            & (n_e < n_crit)
             & (te_time > ece_radii_time[0])
         )
 
         # PLOTTING CODE TO REMOVE
-        idx_time_slices = []
-        for t in time_slices:
-            idx_time_slices.append(np.argmin(np.abs(te_time - t)))
+        # idx_time_slices = []
+        # for t in time_slices:
+        #     idx_time_slices.append(np.argmin(np.abs(te_time - t)))
 
         # Main loop for calculations
         te_core_vs_avg = np.full(len(te_time), np.nan)
@@ -1823,23 +1823,23 @@ class CmodPhysicsMethods:
                         continue
                     raise exc
                 # PLOTTING CODE TO REMOVE
-                if i in idx_time_slices:
-                    params.logger.debug(guess)
-                    dfs_to_plot.append(pd.DataFrame(
-                                    {
-                                    'time': te_time[i].round(3),
-                                    'r': r,
-                                    'te': y,
-                                    'te_fit': gauss(r, pa, pmu, psigma),
-                                    'te_fit_pa': pa,
-                                    'te_fit_pmu': pmu,
-                                    'te_fit_psigma': psigma,
-                                    'te_guess': gauss(r, guess[0], pmu, guess[1]),
-                                    'te0': te0[i],
-                                    'r0': r0[i],
-                                    'a': aminor[i]
-                                    }
-                                    ))
+                # if i in idx_time_slices:
+                #     params.logger.debug(guess)
+                #     dfs_to_plot.append(pd.DataFrame(
+                #                     {
+                #                     'time': te_time[i].round(3),
+                #                     'r': r,
+                #                     'te': y,
+                #                     'te_fit': gauss(r, pa, pmu, psigma),
+                #                     'te_fit_pa': pa,
+                #                     'te_fit_pmu': pmu,
+                #                     'te_fit_psigma': psigma,
+                #                     'te_guess': gauss(r, guess[0], pmu, guess[1]),
+                #                     'te0': te0[i],
+                #                     'r0': r0[i],
+                #                     'a': aminor[i]
+                #                     }
+                #                     ))
 
 
                 # rescale from sigma to HWHM
@@ -1881,9 +1881,9 @@ class CmodPhysicsMethods:
         te_edge_vs_avg[unphysical_mask] = np.nan
 
         # PLOTTING CODE TO REMOVE
-        if len(dfs_to_plot) > 0:
-            df_profiles = pd.concat(dfs_to_plot, ignore_index=True)
-            df_profiles.to_csv(f'{local_data_dir}te_prof.csv')
+        # if len(dfs_to_plot) > 0:
+        #     df_profiles = pd.concat(dfs_to_plot, ignore_index=True)
+        #     df_profiles.to_csv(f'{local_data_dir}te_prof.csv')
 
         return {
             "te_core_vs_avg_ece": te_core_vs_avg,
