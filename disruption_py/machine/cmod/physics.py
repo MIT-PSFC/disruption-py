@@ -1829,6 +1829,7 @@ class CmodPhysicsMethods:
                                     'te_fit_pmu': pmu,
                                     'te_fit_psigma': psigma,
                                     'te_guess': gauss(r, guess[0], pmu, guess[1]),
+                                    'te0': te0[i],
                                     'r0': r0[i],
                                     'a': aminor[i]
                                     }
@@ -1862,6 +1863,9 @@ class CmodPhysicsMethods:
         te_core_vs_avg = interp1(te_time, te_core_vs_avg, times)
         te_edge_vs_avg = interp1(te_time, te_edge_vs_avg, times)
         te_hwhm = interp1(te_time, te_hwhm, times)
+        # PLOTTING CODE TO REMOVE: te0, ne_crit interpolation
+        te0 = interp1(te_time, te0, times)
+        n_crit = interp1(te_time, n_crit, times)
         # Sanity check: Te width should be positive and less than minor radius
         # Unphysical Te width indicates ECE profile may be bad so set peaking factors to NaN too
         aminor = interp1(te_time, aminor, times)
@@ -1869,15 +1873,25 @@ class CmodPhysicsMethods:
         te_hwhm[unphysical_mask] = np.nan
         te_core_vs_avg[unphysical_mask] = np.nan
         te_edge_vs_avg[unphysical_mask] = np.nan
+
+        # PLOTTING CODE TO REMOVE
+        if len(dfs_to_plot) > 0:
+            df_profiles = pd.concat(dfs_to_plot, ignore_index=True)
+            df_profiles.to_csv(f'{local_data_dir}te_prof.csv')
+
         return {
             "te_core_vs_avg_ece": te_core_vs_avg,
             "te_edge_vs_avg_ece": te_edge_vs_avg,
             "te_width_ece": te_hwhm,
+            # PLOTTING CODE TO REMOVE
+            "te0": te0,  
+            "n_crit": n_crit,
         }
 
     @staticmethod
+    # PLOTTING CODE TO REMOVE: "te0", "n_crit"
     @physics_method(
-        columns=["te_core_vs_avg_ece", "te_edge_vs_avg_ece", "te_width_ece"],
+        columns=["te_core_vs_avg_ece", "te_edge_vs_avg_ece", "te_width_ece", "te0", "n_crit"],
         tokamak=Tokamak.CMOD,
     )
     def get_te_profile_params_ece(params: PhysicsMethodParams):

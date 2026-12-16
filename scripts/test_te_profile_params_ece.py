@@ -72,8 +72,8 @@ def read_dpy(shot_list, local_data_dir, efit_name, bypass=False, save_data=True,
 
 def manually_check_profiles():
 	
-	shot_list = [1120824024]
-	time_slices = [0.6, 0.614, 0.620, 0.624, 0.625]
+	shot_list = [1120808010]
+	time_slices = [0.7, 0.8, 0.85, 0.89, 0.906]
 	#time_slices = [1.62, 1.64, 1.66]
 	#time_slices = [0.26, 0.28, 0.3]
 	local_data_dir = '/home/henrycw/projects/disruption-py/scripts/local_data/'
@@ -83,9 +83,10 @@ def manually_check_profiles():
 	np.savetxt(f"{local_data_dir}time_slices.txt", time_slices)
 
 	df = read_dpy(shot_list=shot_list, local_data_dir=local_data_dir, efit_name=efit_name,
-					bypass=True, save_data=False)
+					bypass=True, save_data=True)
 	print(df[['te_width_ece', 'te_core_vs_avg_ece', 'te_edge_vs_avg_ece', 'te0']])
 	te_prof = pd.read_csv(f'{local_data_dir}te_prof.csv')
+	print(te_prof)
 	print(te_prof)
 
 	fig, axs = plt.subplots(5, 2, sharex='col', figsize=(14,6))
@@ -98,8 +99,9 @@ def manually_check_profiles():
 	axs[3][0].plot(df['time'], df['te0'], marker='.', ms=3)
 	axs[3][0].set_ylabel("Te0 [keV]")
 	axs[3][0].set_xlim(0., np.max(df['time']+0.05))
-	axs[4][0].plot(df['time'], df['p_rad']/1e6, marker='.', ms=2)
-	axs[4][0].set_ylabel('Prad [MW]')
+	axs[4][0].plot(df['time'], df['n_e']/1e20, marker='.', ms=2)
+	axs[4][0].plot(df['time'], df['n_crit']/1e20, c='tab:orange')
+	axs[4][0].set_ylabel('n_e')
 	axs[-1][0].set_xlabel("Time [s]")
 
 	# axs[4][0].plot(df['time'], df['te_width_err'])
@@ -126,7 +128,7 @@ def manually_check_profiles():
 	axs[-1][1].set_xlabel("R [m]")
 	plt.suptitle(f"Te Profile Params from ECE\n C-Mod Shot {shot_list[0]}")
 	plt.tight_layout()
-	plt.show()
+	plt.savefig("te_profile_params_ece.png", dpi=150)
 
 def test_batch_run():
 	fn_shot_list = "/home/henrycw/projects/ufo-characterization/shotlists/cmod_shots_2012_to_2016.txt"
