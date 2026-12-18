@@ -120,7 +120,7 @@ def main():
     Every subdirectory of ``disruption_py/machine`` that has a ``config.toml``
     is read. For each top-level table in the file that defines
     ``physics.attributes``, a data-products table is generated and written to
-    ``docs/devices/<machine>-data-products.md``.
+    ``docs/devices/data-products/<machine>-data-products.md``.
 
     Returns
     -------
