@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""Generate per-machine data-product tables from machine ``config.toml`` files."""
+"""Generate per-machine data-variable tables from machine ``config.toml`` files."""
 
 import tomllib
 from pathlib import Path
@@ -87,9 +87,7 @@ def make_section(title: str, attributes: dict) -> str:
     -----
     Rows are sorted by parameter name. A missing ``description``, ``units``,
     ``validity``, ``latex``, or ``origin`` is shown as ``-``. Origin
-    lists are rendered as comma-separated strings. Pipe characters in text
-    fields are escaped with a backslash so that they do not split the table
-    cell. Validity bounds are formatted with `format_num`.
+    lists are rendered as comma-separated strings. Validity bounds are formatted with `format_num`.
     """
     lines = [
         f"# {title} Data Variables",
@@ -139,12 +137,12 @@ def make_section(title: str, attributes: dict) -> str:
 
 def main():
     """
-    Generate one data-products document per machine from ``config.toml`` files.
+    Generate one data-variables document per machine from ``config.toml`` files.
 
     Every subdirectory of ``disruption_py/machine`` that has a ``config.toml``
     is read. For each top-level table in the file that defines
-    ``physics.attributes``, a data-products table is generated and written to
-    ``docs/devices/data-products/<machine>-data-products.md``.
+    ``physics.attributes``, a data-variables table is generated and written to
+    ``docs/devices/<machine>.md``.
 
     Returns
     -------
@@ -159,7 +157,7 @@ def main():
 
     Notes
     -----
-    Section titles have the form ``"<name> Data Products"``, where ``<name>``
+    Section titles have the form ``"<name> Data Variables"``, where ``<name>``
     comes from `NAMES`. A machine directory missing from `NAMES` falls back to
     its directory name and a note is printed. Machines without a ``config.toml``
     or without ``physics.attributes`` are skipped.
