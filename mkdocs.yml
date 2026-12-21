@@ -30,6 +30,7 @@ nav:
       - index.md
   - Devices:
       - devices/index.md
+      - Generic: devices/generic.md
       - C-Mod: devices/cmod.md
       - DIII-D: devices/d3d.md
       - EAST: devices/east.md

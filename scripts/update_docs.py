@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MACHINE_DIR = ROOT / "disruption_py" / "machine"
-OUTPUT_DIR = ROOT / "docs" / "devices" / "data-products"
+OUTPUT_DIR = ROOT / "docs" / "devices"
 
 # Optional display names per machine directory (default: dir name)
 NAMES = {
@@ -92,24 +92,48 @@ def make_section(title: str, attributes: dict) -> str:
     cell. Validity bounds are formatted with `format_num`.
     """
     lines = [
-        f"## {title}",
+        f"# {title} Data Variables",
         "",
-        "| Parameter | LaTeX | Description | Units | Validity Range | Origin |",
-        "|---|---|---|---|---|---|",
+        "<table>",
+        " <thead>",
+        "  <tr>",
+        "   <th>Parameter</th>",
+        "   <th>LaTeX</th>",
+        "   <th>Units</th>",
+        "   <th>Validity</th>",
+        "  </tr>",
+        " </thead>",
+        " <tbody>",
     ]
-    for name, attr in sorted(attributes.items()):
-        desc = attr.get("description", "-").replace("|", "\\|")
-        latex = attr.get("latex", "-").replace("|", "\\|")
-        origin_list = attr.get("origin")
-        origin = ", ".join(origin_list).replace("|", "\\|") if origin_list else "-"
-        units = attr.get("units", "-").replace("|", "\\|")
-        validity_list = attr.get("validity")
-        validity = (
-            f"[{', '.join(map(format_num, validity_list))}]" if validity_list else "-"
-        )
-        lines.append(
-            rf"| {name} | ${latex}$ | {desc} | {units} | {validity} | {origin} |"
-        )
+    for name, attr in attributes.items():
+        origin = attr.get("origin", [])
+        if origin:
+            origin = " &nbsp; &bull; &nbsp; ".join(origin)
+        validity = attr.get("validity", [])
+        validity = f"[{', '.join(map(format_num, validity))}]" if validity else "-"
+        lines += [
+            f" <tr id='{name}'>",
+            f"  <td><code>{name}</code></td>",
+            f"  <td>${attr.get("latex", "-")}$</td>",
+            f"  <td>{attr.get("units", "-")}</td>",
+            f"  <td>{validity}</td>",
+            " </tr><tr>",
+            "  <td colspan=4 style='padding-left: 5em'><strong>Description:</strong> "
+            f"<i>{attr.get("description", "-")}</i></td>",
+        ]
+        if attr.get("imas"):
+            lines += [
+                " </tr><tr>",
+                "  <td colspan=4 style='padding-left: 5em'><strong>IMAS:</strong> "
+                f"<code>{attr.get('imas')}</code></td>",
+            ]
+        lines += [
+            " </tr><tr>",
+            "  <td colspan=4 style='padding-left: 5em'><strong>Origin:</strong> &nbsp; "
+            f"{origin}</td>",
+            "</tr>",
+        ]
+    lines += ["</tbody></table>"]
     return "\n".join(lines) + "\n"
 
 
@@ -154,10 +178,11 @@ def main():
             if name is None:
                 name = machine_dir.name
                 print(f"Note: '{machine_dir.name}' not in NAMES, using '{name}'")
-            title = f"{name} Data Products"
-            output_file = OUTPUT_DIR / f"{machine_dir.name}-data-products.md"
+            output_file = OUTPUT_DIR / f"{machine_dir.name}.md"
             output_file.write_text(
-                make_section(title, attributes), encoding="utf-8", newline="\n"
+                make_section(title=name, attributes=attributes),
+                encoding="utf-8",
+                newline="\n",
             )
             print(f"{machine_dir.name}: {len(attributes)} parameters -> {output_file}")
 
