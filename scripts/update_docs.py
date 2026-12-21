@@ -61,16 +61,16 @@ def format_num(x) -> str:
     return f"{mantissa}e{int(exponent)}" if exponent else mantissa
 
 
-def make_section(title: str, attributes: dict) -> str:
+def make_section(title: str, data: dict) -> str:
     """
-    Build a markdown section containing a table of parameters.
+    Build a markdown section containing a table of data variables.
 
     Parameters
     ----------
     title : str
-        Section title, written as a level-2 heading (``## title``).
-    attributes : dict
-        Mapping of parameter name to its metadata, as found under
+        Section title, written as a level-1 heading (``# title``).
+    data : dict
+        Mapping of data variable name to its metadata, as found under
         ``physics.attributes`` in a machine ``config.toml``. Each value is a
         mapping that may contain the keys ``description``, ``units``,
         ``validity``, ``latex``, and ``origin``; ``validity`` is a
@@ -79,15 +79,15 @@ def make_section(title: str, attributes: dict) -> str:
     Returns
     -------
     str
-        Markdown for the heading followed by a table with the columns Parameter,
-        LaTeX, Description, Units, Validity Range, and Origin,
-        terminated by a newline.
+        Markdown for the heading followed by an HTML table with the columns Variable,
+        LaTeX, Units, Validity, followed by some column-spanning rows with Description,
+        IMAS (if present), and Origin.
 
     Notes
     -----
-    Rows are sorted by parameter name. A missing ``description``, ``units``,
-    ``validity``, ``latex``, or ``origin`` is shown as ``-``. Origin
-    lists are rendered as comma-separated strings. Validity bounds are formatted with `format_num`.
+    Rows are sorted by data variable.
+    Origin lists are rendered as bullet-separated strings.
+    Validity bounds are formatted with `format_num`.
     """
     lines = [
         f"# {title} Data Variables",
@@ -103,27 +103,26 @@ def make_section(title: str, attributes: dict) -> str:
         " </thead>",
         " <tbody>",
     ]
-    for name, attr in attributes.items():
-        origin = attr.get("origin", [])
-        if origin:
-            origin = " &nbsp; &bull; &nbsp; ".join(origin)
-        validity = attr.get("validity", [])
+    for name, attrs in sorted(data.items()):
+        origin = attrs.get("origin", [])
+        origin = " &nbsp; &bull; &nbsp; ".join(origin) if origin else "-"
+        validity = attrs.get("validity", [])
         validity = f"[{', '.join(map(format_num, validity))}]" if validity else "-"
         lines += [
             f" <tr id='{name}'>",
             f"  <td><code>{name}</code></td>",
-            f"  <td>${attr.get("latex", "-")}$</td>",
-            f"  <td>{attr.get("units", "-")}</td>",
+            f"  <td>${attrs.get("latex", "-")}$</td>",
+            f"  <td>{attrs.get("units", "-")}</td>",
             f"  <td>{validity}</td>",
             " </tr><tr>",
             "  <td colspan=4 style='padding-left: 5em'><strong>Description:</strong> "
-            f"<i>{attr.get("description", "-")}</i></td>",
+            f"<i>{attrs.get("description", "-")}</i></td>",
         ]
-        if attr.get("imas"):
+        if attrs.get("imas"):
             lines += [
                 " </tr><tr>",
                 "  <td colspan=4 style='padding-left: 5em'><strong>IMAS:</strong> "
-                f"<code>{attr.get('imas')}</code></td>",
+                f"<code>{attrs.get("imas")}</code></td>",
             ]
         lines += [
             " </tr><tr>",
@@ -169,8 +168,8 @@ def main():
         with open(config_file, "rb") as f:
             toml = tomllib.load(f)
         for cfg in toml.values():
-            attributes = cfg.get("physics", {}).get("attributes")
-            if not attributes:
+            data = cfg.get("physics", {}).get("attributes")
+            if not data:
                 continue
             name = NAMES.get(machine_dir.name)
             if name is None:
@@ -178,11 +177,11 @@ def main():
                 print(f"Note: '{machine_dir.name}' not in NAMES, using '{name}'")
             output_file = OUTPUT_DIR / f"{machine_dir.name}.md"
             output_file.write_text(
-                make_section(title=name, attributes=attributes),
+                make_section(title=name, data=data),
                 encoding="utf-8",
                 newline="\n",
             )
-            print(f"{machine_dir.name}: {len(attributes)} parameters -> {output_file}")
+            print(f"{machine_dir.name}: {len(data)} data variables -> {output_file}")
 
 
 if __name__ == "__main__":
