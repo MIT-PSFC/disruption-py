@@ -33,9 +33,9 @@ nav:
       - Generic: devices/generic.md
       - C-Mod: devices/cmod.md
       - DIII-D: devices/d3d.md
+      - MAST: devices/mast.md
       - EAST: devices/east.md
       - HBT-EP: devices/hbtep.md
-      - MAST: devices/mast.md
   - Setup:
       - setup/index.md
       - Data access: setup/data-access.md
