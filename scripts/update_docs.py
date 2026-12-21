@@ -95,7 +95,7 @@ def make_section(title: str, attributes: dict) -> str:
         "<table>",
         " <thead>",
         "  <tr>",
-        "   <th>Parameter</th>",
+        "   <th>Variable</th>",
         "   <th>LaTeX</th>",
         "   <th>Units</th>",
         "   <th>Validity</th>",
