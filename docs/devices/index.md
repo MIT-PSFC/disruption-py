@@ -17,6 +17,4 @@ Methods that work on any device are listed under [Generic physics methods](../ap
 
 --8<-- "README.md:devices_sources"
 
-<a id="generic-data-products"></a>
-
 --8<-- "docs/devices/data-products/generic-data-products.md"

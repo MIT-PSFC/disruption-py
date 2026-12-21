@@ -73,7 +73,7 @@ def make_section(title: str, attributes: dict) -> str:
         Mapping of parameter name to its metadata, as found under
         ``physics.attributes`` in a machine ``config.toml``. Each value is a
         mapping that may contain the keys ``description``, ``units``,
-        ``validity``, ``latex``, ``source`` and ``origin``; ``validity`` is a
+        ``validity``, ``latex``, and ``origin``; ``validity`` is a
         ``[min, max]`` list of numbers and ``origin`` is a list of strings.
 
     Returns
@@ -86,7 +86,7 @@ def make_section(title: str, attributes: dict) -> str:
     Notes
     -----
     Rows are sorted by parameter name. A missing ``description``, ``units``,
-    ``validity``, ``LaTeX``, ``Source`` or ``Origin`` is shown as ``-``. Origin
+    ``validity``, ``latex``, or ``origin`` is shown as ``-``. Origin
     lists are rendered as comma-separated strings. Pipe characters in text
     fields are escaped with a backslash so that they do not split the table
     cell. Validity bounds are formatted with `format_num`.
@@ -102,7 +102,7 @@ def make_section(title: str, attributes: dict) -> str:
         latex = attr.get("latex", "-").replace("|", "\\|")
         origin_list = attr.get("origin")
         origin = ", ".join(origin_list).replace("|", "\\|") if origin_list else "-"
-        units = attr.get("units", "-")
+        units = attr.get("units", "-").replace("|", "\\|")
         validity_list = attr.get("validity")
         validity = (
             f"[{', '.join(map(format_num, validity_list))}]" if validity_list else "-"
