@@ -109,28 +109,28 @@ def make_section(title: str, data: dict) -> str:
         validity = attrs.get("validity", [])
         validity = f"[{', '.join(map(format_num, validity))}]" if validity else "-"
         lines += [
-            f" <tr id='{name}'>",
-            f"  <td><code>{name}</code></td>",
-            f"  <td>${attrs.get("latex", "-")}$</td>",
-            f"  <td>{attrs.get("units", "-")}</td>",
-            f"  <td>{validity}</td>",
-            " </tr><tr>",
-            "  <td colspan=4 style='padding-left: 5em'><strong>Description:</strong> "
+            f"  <tr id='{name}'>",
+            f"   <td><code>{name}</code></td>",
+            f"   <td>${attrs.get("latex", "-")}$</td>",
+            f"   <td>{attrs.get("units", "-")}</td>",
+            f"   <td>{validity}</td>",
+            "  </tr><tr>",
+            "   <td colspan=4 style='padding-left: 5em'><strong>Description:</strong> "
             f"<i>{attrs.get("description", "-")}</i></td>",
         ]
         if attrs.get("imas"):
             lines += [
-                " </tr><tr>",
-                "  <td colspan=4 style='padding-left: 5em'><strong>IMAS:</strong> "
+                "  </tr><tr>",
+                "   <td colspan=4 style='padding-left: 5em'><strong>IMAS:</strong> "
                 f"<code>{attrs.get("imas")}</code></td>",
             ]
         lines += [
-            " </tr><tr>",
-            "  <td colspan=4 style='padding-left: 5em'><strong>Origin:</strong> &nbsp; "
+            "  </tr><tr>",
+            "   <td colspan=4 style='padding-left: 5em'><strong>Origin:</strong> &nbsp; "
             f"{origin}</td>",
-            "</tr>",
+            "  </tr>",
         ]
-    lines += ["</tbody></table>"]
+    lines += [" </tbody>", "</table>"]
     return "\n".join(lines) + "\n"
 
 
