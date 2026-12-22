@@ -90,16 +90,6 @@
   </tr><tr>
    <td colspan=4 style='padding-left: 5em'><strong>Origin:</strong> &nbsp; Real-time EFIT</td>
   </tr>
-  <tr id='current_quench_time'>
-   <td><code>current_quench_time</code></td>
-   <td>$t_{\mathrm{CQ}}$</td>
-   <td>s</td>
-   <td>-</td>
-  </tr><tr>
-   <td colspan=4 style='padding-left: 5em'><strong>Description:</strong> <i>Time of the current quench event. NaN for non-disruptive discharges</i></td>
-  </tr><tr>
-   <td colspan=4 style='padding-left: 5em'><strong>Origin:</strong> &nbsp; Magnetics</td>
-  </tr>
   <tr id='dbetap_dt'>
    <td><code>dbetap_dt</code></td>
    <td>$d\beta_p/dt$</td>
