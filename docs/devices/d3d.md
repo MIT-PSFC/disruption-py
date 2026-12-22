@@ -110,16 +110,6 @@
   </tr><tr>
    <td colspan=4 style='padding-left: 5em'><strong>Origin:</strong> &nbsp; EFIT</td>
   </tr>
-  <tr id='dbetap_dt_rt'>
-   <td><code>dbetap_dt_rt</code></td>
-   <td>$d\beta_{p,\mathrm{RT}}/dt$</td>
-   <td>s^-1</td>
-   <td>-</td>
-  </tr><tr>
-   <td colspan=4 style='padding-left: 5em'><strong>Description:</strong> <i>Time derivative of the poloidal beta from real-time EFIT calculation</i></td>
-  </tr><tr>
-   <td colspan=4 style='padding-left: 5em'><strong>Origin:</strong> &nbsp; Real-time EFIT</td>
-  </tr>
   <tr id='delta'>
    <td><code>delta</code></td>
    <td>$\delta$</td>

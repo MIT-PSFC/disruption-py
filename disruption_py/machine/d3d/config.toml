@@ -75,12 +75,6 @@ latex = 'd\beta_p/dt'
 origin = ["EFIT"]
 units = "s^-1"
 
-[d3d.physics.attributes.dbetap_dt_rt]
-description = "Time derivative of the poloidal beta from real-time EFIT calculation"
-latex = 'd\beta_{p,\mathrm{RT}}/dt'
-origin = ["Real-time EFIT"]
-units = "s^-1"
-
 [d3d.physics.attributes.delta]
 description = "Triangularity at plasma boundary (EFIT)"
 imas = "/equilibrium/time_slice(itime)/boundary/triangularity"
