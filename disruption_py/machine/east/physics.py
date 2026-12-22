@@ -382,7 +382,6 @@ class EastPhysicsMethods:
         return {"n_e": ne, "greenwald_fraction": greenwald_fraction, "dn_dt": dn_dt}
 
     @staticmethod
-    @cache_method
     def _get_raw_axuv_data(params: PhysicsMethodParams):
         """
         Get the raw (uncalibrated) data from the AXUV arrays for calculating
