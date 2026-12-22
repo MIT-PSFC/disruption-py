@@ -1128,7 +1128,7 @@ class D3DPhysicsMethods:
         ----------
         - original source: [get_peaking_factors_d3d.m](https://github.com/MIT-PSFC/
         disruption-py/blob/matlab/DIII-D/get_peaking_factors_d3d.m)
-        - pull requests: #[265](https://github.com/MIT-PSFC/disruption-py/pull/265), 
+        - pull requests: #[265](https://github.com/MIT-PSFC/disruption-py/pull/265),
           #[328](https://github.com/MIT-PSFC/disruption-py/pull/328)
         - issues: #[261](https://github.com/MIT-PSFC/disruption-py/issues/261)
         """
