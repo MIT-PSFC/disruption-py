@@ -319,7 +319,7 @@ class DisruptionNicknameSetting(NicknameSetting):
         logger.debug("Fetching EFIT '{runtag}' trees from DB...", runtag=runtag)
         took = -time.time()
         df = database.query(
-            "select idx, shot, tree "
+            query="select idx, shot, tree "
             "from code_rundb.dbo.plasmas "
             f"where runtag = '{runtag}' and deleted = 0 "
             "order by idx"
