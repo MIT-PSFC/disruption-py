@@ -319,7 +319,7 @@ class DisruptionNicknameSetting(NicknameSetting):
         logger.debug("Fetching EFIT '{runtag}' trees from DB...", runtag=runtag)
         took = -time.time()
         df = database.query(
-            "select idx, shot, tree "
+            query="select idx, shot, tree "
             "from code_rundb.dbo.plasmas "
             f"where runtag = '{runtag}' and deleted = 0 "
             "order by idx"
@@ -348,10 +348,10 @@ class DisruptionNicknameSetting(NicknameSetting):
         # write cache
         logger.debug("Caching EFIT '{runtag}' trees: {csv}", runtag=runtag, csv=csv)
         df.to_csv(tmp)
-        if os.path.exists(csv):
-            logger.warning("Removing stale EFIT cache: {csv}", csv=csv)
-            os.remove(csv)
-        os.link(tmp, csv)
+        try:
+            os.link(tmp, csv)
+        except FileExistsError:
+            logger.debug("EFIT cache already populated: {csv}", csv=csv)
 
     def _d3d_nickname(self, params: NicknameSettingParams) -> str:
         """

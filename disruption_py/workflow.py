@@ -403,6 +403,9 @@ def cli():
     args = vars(parser.parse_args())
     out = run(**args)
 
+    if out is None:
+        return 2
+
     if args["artifacts"]:
         out, artifacts = out
         print(json.dumps(artifacts))

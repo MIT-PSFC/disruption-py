@@ -454,8 +454,8 @@ class MastPhysicsMethods:
 
         References
         -------
-        - Rea et al. (2020), *Fusion Sci. Technol.* 76(8), 912-924.
-          DOI: 10.1080/15361055.2020.1798589
+        - Rea et al. (2020), *Fusion Sci. Technol.* **76**(8), 912-924.
+            [DOI 10.1080/15361055.2020.1798589](https://doi.org/10.1080/15361055.2020.1798589)
         """
         power = params.get_data("bolometer/power", required=True)
         rmag = params.get_data("equilibrium/magnetic_axis_r", required=True)
@@ -606,8 +606,8 @@ class MastPhysicsMethods:
 
         References
         -------
-        - Rea et al. (2020), *Fusion Sci. Technol.* 76(8), 912-924.
-          DOI: 10.1080/15361055.2020.1798589
+        - Rea et al. (2020), *Fusion Sci. Technol.* **76**(8), 912-924.
+            [DOI 10.1080/15361055.2020.1798589](https://doi.org/10.1080/15361055.2020.1798589)
         """
         # 2D profile arrays: dims (major_radius, time)
         te_xr = params.get_data(
@@ -703,8 +703,11 @@ class MastPhysicsMethods:
         References
         -------
         - original source: [get_TS_data_cmod.m](https://github.com/MIT-PSFC/
-        disruption-py/blob/matlab/CMOD/matlab-core/get_TS_data_cmod.m), adapted from
-        the vertical C-Mod geometry to the radial MAST geometry.
+            disruption-py/blob/matlab/CMOD/matlab-core/get_TS_data_cmod.m)
+
+        Notes
+        -----
+        The implementation adapts the vertical C-Mod geometry to the radial MAST geometry.
         """
 
         # 2D profile array: dims (major_radius, time)

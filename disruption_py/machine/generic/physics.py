@@ -50,7 +50,7 @@ class GenericPhysicsMethods:
             /blob/matlab/CMOD/matlab-core/get_flattop_indices.m)
             - d3d: [get_flattop_indices.m](https://github.com/MIT-PSFC/disr
             uption-py/blob/matlab/DIII-D/get_flattop_indices.m)
-            - east: [get_flattop_indices.m](https:/github.com/MIT-PSFC/disruption-py/
+            - east: [get_flattop_indices.m](https://github.com/MIT-PSFC/disruption-py/
             blob/matlab/EAST/utils/get_flattop_indices.m), [get_flattop_times.m](https://github
             .com/MIT-PSFC/disruption-py/blob/matlab/EAST/utils/get_flattop_times.m)
         - pull requests: #[433](https://github.com/MIT-PSFC/disruption-py/pull/433)

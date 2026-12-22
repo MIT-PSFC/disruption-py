@@ -28,7 +28,7 @@
    <td>dimensionless</td>
    <td>-</td>
   </tr><tr>
-   <td colspan=4 style='padding-left: 5em'><strong>Description:</strong> <i>Toroidal beta, defined as the volume-averaged total perpendicular</i></td>
+   <td colspan=4 style='padding-left: 5em'><strong>Description:</strong> <i>Normalized toroidal beta, defined as 100 * beta_tor * a[m] * B0 [T] / ip [MA]</i></td>
   </tr><tr>
    <td colspan=4 style='padding-left: 5em'><strong>IMAS:</strong> <code>/equilibrium/time_slice(itime)/global_quantities/beta_tor_norm</code></td>
   </tr><tr>

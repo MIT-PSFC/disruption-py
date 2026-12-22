@@ -46,8 +46,9 @@ class GenericUtilMethods:
         # that actual value cannot be determined, but it is longer than
         # abs(value).
         (indices,) = np.where((ip_upright >= threshold) & (ip_time > 0))
-        # Get the last index
-        max_idx = indices[-1] if len(indices) > 0 else None
+        if len(indices) == 0:
+            return {"duration": 0, "ip_max": 0, "polarity": polarity}
+        max_idx = indices[-1]
         duration = ip_time[max_idx]
         # Check to see if the plasma current signal has been digitized
         # for long enough to capture the end of the discharge.

@@ -131,9 +131,9 @@ class CmodPhysicsMethods:
         - Robert Granetz
         - Ryan Sweeney
 
-        Sources
-        -------
-        - matlab/cmod_matlab/matlab-core/get_Ip_parameters.m
+        References
+        ----------
+        - original source: `matlab/cmod_matlab/matlab-core/get_Ip_parameters.m`
         """
         dip = np.gradient(ip, magtime)
         # Apply 6-point causal boxcar smoothing to dip_dt
@@ -289,9 +289,9 @@ class CmodPhysicsMethods:
         - Alex Tinguely
         - Robert Granetz
 
-        Sources
-        -------
-        - matlab/cmod_matlab/matlab-core/get_Z_parameters.m
+        References
+        ----------
+        - original source: `matlab/cmod_matlab/matlab-core/get_Z_parameters.m`
 
         """
         divsafe_ip = np.where(ip != 0, ip, np.nan)
@@ -653,8 +653,8 @@ class CmodPhysicsMethods:
 
         References
         ----------
-        - pull requests [#367](https://github.com/MIT-PSFC/disruption-py/pull/367),
-          [#610](https://github.com/MIT-PSFC/disruption-py/pull/610)
+        - pull requests: #[367](https://github.com/MIT-PSFC/disruption-py/pull/367),
+            #[610](https://github.com/MIT-PSFC/disruption-py/pull/610)
 
         """
         if p_lh is not None and isinstance(t_lh, np.ndarray) and t_lh.size > 1:
@@ -681,6 +681,7 @@ class CmodPhysicsMethods:
             # 2pi_foil during flattop times of non-disruptive
             # shots, excluding times for
             # which p_rad (uncalibrated) <= 1.e5 W
+            p_rad[p_rad < 0] = np.nan
             dprad = np.gradient(p_rad, t_rad)
             p_rad = interp1(t_rad, p_rad, times, fill_value=0)
             dprad = interp1(t_rad, dprad, times)
@@ -693,7 +694,6 @@ class CmodPhysicsMethods:
         # See _get_ohmic_parameters and (https://github.com/MIT-PSFC/disruption-py/pull/416)
         p_lh[p_lh < 0] = np.nan
         p_icrf[p_icrf < 0] = np.nan
-        p_rad[p_rad < 0] = np.nan
         wmhd[wmhd < 0] = np.nan
 
         # Calculate radiated fraction
@@ -847,8 +847,8 @@ class CmodPhysicsMethods:
         dict
             A dictionary containing the calculated `kappa_area`.
 
-        References:
-        -------
+        References
+        ----------
         - original source: [get_kappa_area.m](https://github.com/MIT-PSFC/disruption-py/
         blob/matlab/CMOD/matlab-core/get_kappa_area.m)
         """
@@ -934,8 +934,8 @@ class CmodPhysicsMethods:
         -------
         - original source: [get_n_equal_1_amplitude.m](https://github.com/MIT-PSFC/disruption-py/
         blob/matlab/CMOD/matlab-core/get_n_equal_1_amplitude.m)
-        - pull requests: #[460](https://github.com/MIT-PSFC/disruption-py/pull/460), #[562](https:
-        //github.com/MIT-PSFC/disruption-py/pull/562)
+        - pull requests: #[460](https://github.com/MIT-PSFC/disruption-py/pull/460),
+          #[562](https://github.com/MIT-PSFC/disruption-py/pull/562)
         - issues: #[211](https://github.com/MIT-PSFC/disruption-py/issues/211)
         """
         # These sensors are placed toroidally around the machine. Letters refer to
@@ -1073,12 +1073,12 @@ class CmodPhysicsMethods:
         dn_dt = np.gradient(n_e, t_n)
         n_e = interp1(t_n, n_e, times)
         dn_dt = interp1(t_n, dn_dt, times)
-        ip = -ip / 1e6  # Convert from A to MA and take positive value
         ip = interp1(t_ip, ip, times)
+        ip = abs(ip) / 1e6  # Convert from A to MA and take positive value
         a_minor = interp1(t_a, a_minor, times, bounds_error=False, fill_value=np.nan)
         # make sure aminor is not 0 or less than 0
         a_minor[a_minor <= 0] = 0.001
-        n_g = abs(ip) / (np.pi * a_minor**2) * 1e20  # Greenwald density in m ^-3
+        n_g = ip / (np.pi * a_minor**2) * 1e20  # Greenwald density in m ^-3
         g_f = n_e / n_g
         return {"n_e": n_e, "dn_dt": dn_dt, "greenwald_fraction": g_f}
 
@@ -1332,17 +1332,17 @@ class CmodPhysicsMethods:
         z0 : array_like
             Vertical position of the magnetic axis from EFIT
 
-        Returns:
-        ----------
+        Returns
+        -------
         DataFrame of ne_peaking, Te_peaking, and pressure_peaking
 
-        References:
+        References
         ----------
-        - https://github.com/MIT-PSFC/disruption-py/blob
-          /matlab/CMOD/matlab-core/get_peaking_factor_cmod.m
-        - https://github.com/MIT-PSFC/disruption-py/issues/210
-        - https://github.com/MIT-PSFC/disruption-py/pull/216
-        - https://github.com/MIT-PSFC/disruption-py/pull/268
+        - original source: [get_peaking_factor_cmod.m](https://github.com/MIT-PSFC/
+            disruption-py/blob/matlab/CMOD/matlab-core/get_peaking_factor_cmod.m)
+        - pull requests: #[216](https://github.com/MIT-PSFC/disruption-py/pull/216),
+            #[268](https://github.com/MIT-PSFC/disruption-py/pull/268)
+        - issues: #[210](https://github.com/MIT-PSFC/disruption-py/issues/210)
 
         Last major update by: William Wei on 8/19/2024
 
@@ -1650,16 +1650,15 @@ class CmodPhysicsMethods:
         -------
         Dictionary of te_core_vs_avg_ece, te_edge_vs_avg_ece, and te_width_ece.
 
-        Sources:
-        - https://github.com/MIT-PSFC/disruption-py/blob/matlab/CMOD/matlab-core/
-          get_ECE_data_cmod.m
+        References
+        ----------
+        - original source: [get_ECE_data_cmod.m](https://github.com/MIT-PSFC/
+            disruption-py/blob/matlab/CMOD/matlab-core/get_ECE_data_cmod.m)
         - K. Zhurovich, et. al. "Calibration of Thomson scattering systems using
           electron cyclotron emission cutoff data," Rev. Sci. Instrum., vol. 76, no. 5,
           p. 053506, 2005, doi: 10.1063/1.1899311.
-        - https://github.com/MIT-PSFC/disruption-py/pull/260
-        - https://github.com/MIT-PSFC/disruption-py/pull/466
-
-        Last Major Update: Henry Wietfeldt (08/12/25), (PR: #466)
+        - pull requests: #[260](https://github.com/MIT-PSFC/disruption-py/pull/260),
+          #[466](https://github.com/MIT-PSFC/disruption-py/pull/466)
         """
         # Constants
         core_bound_factor = 0.2
@@ -1861,8 +1860,8 @@ class CmodPhysicsMethods:
 
         References
         -------
-        - referenced sources: [get_ECE_data_cmod.m](https://github.com/MIT-PSFC/
-        disruption-py/blob/matlab/CMOD/matlab-core/get_ECE_data_cmod.m)
+        - original source: [get_ECE_data_cmod.m](https://github.com/MIT-PSFC/
+          disruption-py/blob/matlab/CMOD/matlab-core/get_ECE_data_cmod.m)
         - pull requests: #[260](https://github.com/MIT-PSFC/disruption-py/pull/260),
           #[466](https://github.com/MIT-PSFC/disruption-py/pull/466),
           #[612](https://github.com/MIT-PSFC/disruption-py/pull/612)
@@ -1948,11 +1947,11 @@ class CmodPhysicsMethods:
         -------
         - original source: [get_Prad_peaking.m](https://github.com/MIT-PSFC/disruption-py/
         blob/matlab/CMOD/matlab-core/get_Prad_peaking.m)
-        - pull requests: #[200](https://github.com/MIT-PSFC/disruption-py/
-        pull/200), #[227](https://github.com/MIT-PSFC/disruption-py/pull/227)
-        - issues: #[92](https://github.com/MIT-PSFC/disruption-py/issues/
-        92), #[192](https://github.com/MIT-PSFC/disruption-py/
-        issues/192), #[206](https://github.com/MIT-PSFC/disruption-py/issues/206)
+        - pull requests: #[200](https://github.com/MIT-PSFC/disruption-py/pull/200),
+          #[227](https://github.com/MIT-PSFC/disruption-py/pull/227)
+        - issues: #[92](https://github.com/MIT-PSFC/disruption-py/issues/92),
+          #[192](https://github.com/MIT-PSFC/disruption-py/issues/192),
+          #[206](https://github.com/MIT-PSFC/disruption-py/issues/206)
 
         """
         prad_peaking = np.full(len(params.times), np.nan)
@@ -2179,12 +2178,12 @@ class CmodPhysicsMethods:
 
         References
         -------
-        - pull requests: #[23](https://github.com/MIT-PSFC/disruption-py/
-        pull/23), #[344](https://github.com/MIT-PSFC/disruption-py/pull/344), #[345](https://
-        github.com/MIT-PSFC/disruption-py/pull/345), #[356](https://github.com/MIT-PSFC/
-        disruption-py/pull/356)
-        - issues: #[25](https://github.com/MIT-PSFC/disruption-py/issues/25), #[29](https://
-        github.com/MIT-PSFC/disruption-py/issues/29)
+        - pull requests: #[23](https://github.com/MIT-PSFC/disruption-py/pull/23),
+          #[344](https://github.com/MIT-PSFC/disruption-py/pull/344),
+          #[345](https://github.com/MIT-PSFC/disruption-py/pull/345),
+          # #[356](https://github.com/MIT-PSFC/disruption-py/pull/356)
+        - issues: #[25](https://github.com/MIT-PSFC/disruption-py/issues/25),
+          #[29](https://github.com/MIT-PSFC/disruption-py/issues/29)
 
         Notes
         -------
@@ -2442,8 +2441,8 @@ class CmodPhysicsMethods:
         which was updated according to data provided by J Hughes.
 
         References
-        ------------
-        pull requests : [#619](https://github.com/MIT-PSFC/disruption-py/pull/619)
+        ----------
+        - pull requests: #[619](https://github.com/MIT-PSFC/disruption-py/pull/619)
         """
         day = params.shot_id // 1000
         blacklist = config(params.tokamak).physics.thomson_scattering.blacklist

@@ -529,6 +529,7 @@ expected_failure_columns = [
   "beta_p",
   "dbetap_dt",
   "dli_dt",
+  "dprad_dt",
   "dwmhd_dt",
   "greenwald_fraction",
   "lower_gap",
