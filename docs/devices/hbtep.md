@@ -1,6 +1,4 @@
-# HBT-EP Parameter Reference
+# HBT-EP Data Variables
 
 !!! info "Work in progress"
     This page has not been written yet.
-
-<!-- TODO: table of HBT-EP parameters (name, description, units, validity range), following devices/cmod/parameters.md. -->

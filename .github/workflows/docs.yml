@@ -46,6 +46,11 @@ jobs:
       - name: Install dependencies
         run: make install-all
 
+      - name: Regenerate metadata
+        run: |
+          poetry run scripts/update_docs.py
+          git diff --exit-code docs/devices
+
       - name: Build documentation
         run: poetry run mkdocs build --site-dir _site
 
