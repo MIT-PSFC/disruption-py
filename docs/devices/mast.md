@@ -336,16 +336,6 @@
   </tr><tr>
    <td colspan=4 style='padding-left: 5em'><strong>Origin:</strong> &nbsp; EFIT</td>
   </tr>
-  <tr id='sxr'>
-   <td><code>sxr</code></td>
-   <td>$\mathrm{SXR}$</td>
-   <td>V</td>
-   <td>-</td>
-  </tr><tr>
-   <td colspan=4 style='padding-left: 5em'><strong>Description:</strong> <i>Core soft X-ray measurement</i></td>
-  </tr><tr>
-   <td colspan=4 style='padding-left: 5em'><strong>Origin:</strong> &nbsp; Soft X-ray cameras</td>
-  </tr>
   <tr id='sxr_core'>
    <td><code>sxr_core</code></td>
    <td>$\mathrm{SXR}_{\mathrm{core}}$</td>

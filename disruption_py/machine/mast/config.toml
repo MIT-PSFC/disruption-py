@@ -197,12 +197,6 @@ latex = 'Z_{\mathrm{mag}}'
 origin = ["EFIT"]
 units = "m"
 
-[mast.physics.attributes.sxr]
-description = "Core soft X-ray measurement"
-latex = '\mathrm{SXR}'
-origin = ["Soft X-ray cameras"]
-units = "V"
-
 [mast.physics.attributes.sxr_core]
 description = "Core soft X-ray measurement"
 latex = '\mathrm{SXR}_{\mathrm{core}}'
