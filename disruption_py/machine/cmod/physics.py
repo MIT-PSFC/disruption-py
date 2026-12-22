@@ -131,9 +131,9 @@ class CmodPhysicsMethods:
         - Robert Granetz
         - Ryan Sweeney
 
-        Sources
-        -------
-        - matlab/cmod_matlab/matlab-core/get_Ip_parameters.m
+        References
+        ----------
+        - original source: `matlab/cmod_matlab/matlab-core/get_Ip_parameters.m`
         """
         dip = np.gradient(ip, magtime)
         # Apply 6-point causal boxcar smoothing to dip_dt
@@ -289,9 +289,9 @@ class CmodPhysicsMethods:
         - Alex Tinguely
         - Robert Granetz
 
-        Sources
-        -------
-        - matlab/cmod_matlab/matlab-core/get_Z_parameters.m
+        References
+        ----------
+        - original source: `matlab/cmod_matlab/matlab-core/get_Z_parameters.m`
 
         """
         divsafe_ip = np.where(ip != 0, ip, np.nan)
@@ -653,8 +653,8 @@ class CmodPhysicsMethods:
 
         References
         ----------
-        - pull requests [#367](https://github.com/MIT-PSFC/disruption-py/pull/367),
-          [#610](https://github.com/MIT-PSFC/disruption-py/pull/610)
+        - pull requests: #[367](https://github.com/MIT-PSFC/disruption-py/pull/367),
+            #[610](https://github.com/MIT-PSFC/disruption-py/pull/610)
 
         """
         if p_lh is not None and isinstance(t_lh, np.ndarray) and t_lh.size > 1:
@@ -847,8 +847,8 @@ class CmodPhysicsMethods:
         dict
             A dictionary containing the calculated `kappa_area`.
 
-        References:
-        -------
+        References
+        ----------
         - original source: [get_kappa_area.m](https://github.com/MIT-PSFC/disruption-py/
         blob/matlab/CMOD/matlab-core/get_kappa_area.m)
         """
@@ -1332,17 +1332,17 @@ class CmodPhysicsMethods:
         z0 : array_like
             Vertical position of the magnetic axis from EFIT
 
-        Returns:
-        ----------
+        Returns
+        -------
         DataFrame of ne_peaking, Te_peaking, and pressure_peaking
 
-        References:
+        References
         ----------
-        - https://github.com/MIT-PSFC/disruption-py/blob
-          /matlab/CMOD/matlab-core/get_peaking_factor_cmod.m
-        - https://github.com/MIT-PSFC/disruption-py/issues/210
-        - https://github.com/MIT-PSFC/disruption-py/pull/216
-        - https://github.com/MIT-PSFC/disruption-py/pull/268
+        - original source: [get_peaking_factor_cmod.m](https://github.com/MIT-PSFC/
+            disruption-py/blob/matlab/CMOD/matlab-core/get_peaking_factor_cmod.m)
+        - pull requests: #[216](https://github.com/MIT-PSFC/disruption-py/pull/216),
+            #[268](https://github.com/MIT-PSFC/disruption-py/pull/268)
+        - issues: #[210](https://github.com/MIT-PSFC/disruption-py/issues/210)
 
         Last major update by: William Wei on 8/19/2024
 
@@ -1652,8 +1652,8 @@ class CmodPhysicsMethods:
 
         References
         ----------
-        - original source: https://github.com/MIT-PSFC/disruption-py/blob/matlab/CMOD/matlab-core/
-          get_ECE_data_cmod.m
+        - original source: [get_ECE_data_cmod.m](https://github.com/MIT-PSFC/
+            disruption-py/blob/matlab/CMOD/matlab-core/get_ECE_data_cmod.m)
         - K. Zhurovich, et. al. "Calibration of Thomson scattering systems using
           electron cyclotron emission cutoff data," Rev. Sci. Instrum., vol. 76, no. 5,
           p. 053506, 2005, doi: 10.1063/1.1899311.
@@ -1860,7 +1860,7 @@ class CmodPhysicsMethods:
 
         References
         -------
-        - referenced sources: [get_ECE_data_cmod.m](https://github.com/MIT-PSFC/
+        - original source: [get_ECE_data_cmod.m](https://github.com/MIT-PSFC/
           disruption-py/blob/matlab/CMOD/matlab-core/get_ECE_data_cmod.m)
         - pull requests: #[260](https://github.com/MIT-PSFC/disruption-py/pull/260),
           #[466](https://github.com/MIT-PSFC/disruption-py/pull/466),
@@ -2441,8 +2441,8 @@ class CmodPhysicsMethods:
         which was updated according to data provided by J Hughes.
 
         References
-        ------------
-        pull requests : [#619](https://github.com/MIT-PSFC/disruption-py/pull/619)
+        ----------
+        - pull requests: #[619](https://github.com/MIT-PSFC/disruption-py/pull/619)
         """
         day = params.shot_id // 1000
         blacklist = config(params.tokamak).physics.thomson_scattering.blacklist

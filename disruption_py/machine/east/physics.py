@@ -204,10 +204,10 @@ class EastPhysicsMethods:
 
         References
         -------
-        - original source: [get_v_loop.m](https://github.com/MIT-PSFC/disruption-py
-        /blob/matlab/EAST/get_v_loop.m)
-        - pull requests: #[411](https://github.com/MIT-PSFC/disruption-py/pull/
-        411), #[451](https://github.com/MIT-PSFC/disruption-py/pull/451)
+        - original source: [get_v_loop.m](https://github.com/MIT-PSFC/disruption-py/
+            blob/matlab/EAST/get_v_loop.m)
+        - pull requests: #[411](https://github.com/MIT-PSFC/disruption-py/pull/411),
+            #[451](https://github.com/MIT-PSFC/disruption-py/pull/451)
         """
         v_loop = [np.nan]
 
@@ -536,8 +536,8 @@ class EastPhysicsMethods:
         -------
         - original source: [get_power.m](https://github.com/MIT-PSFC/disruption-py/blob/
         matlab/EAST/get_power.m)
-        - pull requests: #[411](https://github.com/MIT-PSFC/disruption-py/pull/411), #[451](https:
-        //github.com/MIT-PSFC/disruption-py/pull/451)
+        - pull requests: #[411](https://github.com/MIT-PSFC/disruption-py/pull/411),
+            #[451](https://github.com/MIT-PSFC/disruption-py/pull/451)
         """
         p_ecrh = [np.nan]
         p_lh = [np.nan]
