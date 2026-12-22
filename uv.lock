@@ -555,7 +555,7 @@ wheels = [
 
 [[package]]
 name = "disruption-py"
-version = "0.15.0.dev0"
+version = "0.15.0"
 source = { editable = "." }
 default-groups = []
 dependencies = [
