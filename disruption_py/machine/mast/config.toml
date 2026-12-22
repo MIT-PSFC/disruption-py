@@ -13,7 +13,7 @@ origin = ["EFIT"]
 units = "m"
 
 [mast.physics.attributes.beta_n]
-description = "Toroidal beta, defined as the volume-averaged total perpendicular"
+description = "Normalized toroidal beta, defined as 100 * beta_tor * a[m] * B0 [T] / ip [MA]"
 imas = "/equilibrium/time_slice(itime)/global_quantities/beta_tor_norm"
 latex = '\beta_N'
 origin = ["EFIT"]
