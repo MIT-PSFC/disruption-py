@@ -578,7 +578,7 @@ class D3DPhysicsMethods:
         # on the last time sample
         t_epsoff += 0.001
         epsoff = interp1(t_epsoff, epsoff, params.times, "linear")
-        power_supply_railed = np.zeros(len(params.times))
+        power_supply_railed = np.where(np.isfinite(epsoff), 0.0, np.nan)
         if params.shot_id >= 198183:
             # Post 2023/2024 wiring change: high=good, 0=bad
             (railed_indices,) = np.where(np.abs(epsoff) < 0.5)
@@ -744,7 +744,7 @@ class D3DPhysicsMethods:
         -------
         - original source: [get_Ip_parameters_RT.m](https://github.com/MIT-PSFC/disruption-py
         /blob/matlab/DIII-D/get_Ip_parameters_RT.m)
-        - pull requests: #[254](https://github.com/MIT-PSFC/disruption-py/pull/254), 
+        - pull requests: #[254](https://github.com/MIT-PSFC/disruption-py/pull/254),
           #[547](https://github.com/MIT-PSFC/disruption-py/pull/547),
           #[596](https://github.com/MIT-PSFC/disruption-py/pull/596)
         - issues: #[506](https://github.com/MIT-PSFC/disruption-py/issues/506)
