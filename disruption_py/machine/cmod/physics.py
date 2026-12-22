@@ -866,28 +866,6 @@ class CmodPhysicsMethods:
         return CmodPhysicsMethods._get_kappa_area(params.times, aminor, area, times)
 
     @staticmethod
-    def _get_rotation_velocity(times, intensity, time, vel, hirextime):
-        """
-        Uses spectroscopy graphs of ionized (to hydrogen and helium levels) Argon
-        to calculate velocity. Because of the heat profile of the plasma, suitable
-        measurements are only found near the center.
-        """
-        v_0 = np.full(len(time), np.nan)
-        # Check that the argon intensity pulse has a minimum count and duration
-        # threshold
-        valid_indices = np.where(intensity > 1000 & intensity < 10000)
-        # Matlab code just multiplies by time delta but that doesn't work in the
-        # case where we have different time deltas. Instead we sum the time deltas
-        # for all valid indices to check the total duration
-        if np.sum(time[valid_indices + 1] - time[valid_indices]) >= 0.2:
-            v_0 = interp1(hirextime, vel, time)
-            # TODO: Determine better threshold
-            v_0[np.where(abs(v_0) > 200)] = np.nan
-            v_0 *= 1000.0
-        v_0 = interp1(time, v_0, times)
-        return {"v_0": v_0}
-
-    @staticmethod
     @physics_method(columns=["bt"], tokamak=Tokamak.CMOD)
     def get_btor(params: PhysicsMethodParams):
         """
