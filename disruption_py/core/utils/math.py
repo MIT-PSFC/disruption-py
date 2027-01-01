@@ -107,7 +107,7 @@ def matlab_smooth(arr: np.ndarray, window_size: int) -> np.ndarray:
     """
     mid = np.convolve(arr, np.ones(window_size, dtype=int), "valid") / window_size
     b_weights = np.arange(1, window_size - 1, 2)
-    start = np.cumsum(arr[: window_size - 1][::2] / b_weights)
+    start = np.cumsum(arr[: window_size - 1])[::2] / b_weights
     end = (np.cumsum(arr[:-window_size:-1])[::2] / b_weights)[::-1]
     return np.concatenate((start, mid, end))
 
